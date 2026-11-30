@@ -2061,6 +2061,12 @@ details.scenep summary{cursor:pointer;font-weight:800}
 .w3load{padding:40px;text-align:center;color:#667}.w3tip{color:#778;display:block;margin-top:6px}
 .solobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #6650C0;background:#F4F1FF}.solobar small{display:block;color:#5B5480;margin-top:2px}
 .btn.solo{background:linear-gradient(135deg,#6650C0,#8E7CC3);color:#fff;margin-top:8px}
+.coach{border:2px solid #1D74A0;background:#F3F9FD}.coh small{display:block;color:#5A6B78;margin-top:3px}
+.comsg{display:flex;flex-direction:column;gap:10px;margin:12px 0;max-height:60vh;overflow:auto;padding-right:4px}
+.cm{padding:10px 12px;border-radius:14px;line-height:1.7;font-size:15px}.cm.ai{background:#fff;border:1px solid #D6E6F0}.cm.me{align-self:flex-end;background:#1D74A0;color:#fff;max-width:85%}
+.cm h4{margin:8px 0 2px;font-size:15px;color:#155A80}.cm.wait{color:#6A7C88;font-style:italic}
+.cochips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cochips button{border:1px solid #B9D3E3;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:#155A80}
+.coin{display:flex;gap:8px;align-items:flex-end}.coin textarea{flex:1;border:1px solid #B9D3E3;border-radius:12px;padding:8px;font:inherit}
 </style>
 </head>
 <body>
@@ -4465,19 +4471,21 @@ function aiCtx(S){
   if (F) L.push("【病歷】" + F.docs.map(d => `${d.n}：${docText(d.d())}`).join("\n"));
   L.push(`【目前狀態】演練 ${S.t0 ? mmss(t - S.t0) : "未開始"}；心律 ${RHY[S.rhythm] ? RHY[S.rhythm][0] : "—"}；${S.pulse ? `有脈搏，HR ${v.hr}、BP ${v.sbp}/${v.dbp}、SpO₂ ${v.spo2}、RR ${v.rr}` : "沒有脈搏（心跳停止）"}；${S.cpr ? "壓胸中" : "沒有在壓胸"}；ETCO₂ ${S.etco2On ? v.etco2 : "未接"}；呼吸道 ${S.airway.ett ? `ETT ${S.airway.ett.size} 號 ${S.airway.ett.depth} 公分` : S.airway.dev || "無"}；管路 ${S.iv || "無"}；已給藥 ${S.drugs.map(d => d.name.split("（")[0]).join("、") || "無"}；電擊 ${S.shocks.filter(x => x.delivered).length} 次${S.roscAt ? "；已 ROSC" : ""}`);
   L.push("【已回答過】" + S.asks.filter(q => q.reply && q.reply.x).slice(-8).map(q => `${q.label}→${q.reply.x}`).join("\n"));
-  return L.filter(Boolean).join("\n");
+  return noNames(S, L.filter(Boolean).join("\n"));
 }
 async function aiAsk(S, q, who){ const r = await api("simAI", { code: ST.code, key: ST.seat.key, kind: "ask", q, who: who || "", ctx: aiCtx(S) }); return r || { ok: false, error: "連線失敗" }; }
+/* 送 AI 前把參加者姓名換成角色名（事件紀錄裡會有「某某 開始壓胸」） */
+function noNames(S, txt){ let o = String(txt); Object.entries(S.seats || {}).forEach(([r, x]) => { const n = x && String(x.name || "").trim(); if (n && n.length >= 2) o = o.split(n).join(roleName(r)); }); return o; }
 /* 整場紀錄（給「講評草稿」用） */
 function aiFbCtx(S){
-  const c = CASE_BY[S.caseId], F = fCase(S), m = summarize(S), k = checklist(S), who = r => `${ROLES[r] ? ROLES[r][0] : roleName(r)}${S.seats[r] ? "・" + S.seats[r].name : ""}`;
+  const c = CASE_BY[S.caseId], F = fCase(S), m = summarize(S), k = checklist(S), who = r => `${ROLES[r] ? ROLES[r][0] : roleName(r)}`; /* 不送姓名給 AI */
   const L = [`【病例】${c ? c.n : "未設定"}${F ? `；病因：${F.cause}` : c ? `；${c.brief}` : ""}`, `【參加者】${ROLE_ORDER.filter(r => S.seats[r]).map(r => `${r}=${who(r)}`).join("、")}`,
     `【指標】` + ["結果", "到壓胸(秒)", "到首次電擊(秒)", "電擊次數", "電擊不當", "沒喊離開就電擊", "到首劑Epi(秒)", "Epi間隔(秒)", "心律判讀(對/總)", "脈搏判斷(對/總)", "最長壓胸中斷(秒)", "評估次數", "Leader懷疑病因", "懷疑對病因", "閉環完成率", "開始找病因(秒)", "病因處理(秒)", "ROSC(秒)", "教案關鍵(做到/總)"].filter(x => m[x] !== undefined && m[x] !== "").map(x => `${x} ${m[x]}`).join("；"),
     `【達成清單】` + Object.entries(k.groups).filter(([, a]) => a.length).map(([r, a]) => `${r === "F" ? "教案關鍵" : r}：` + a.map(x => `${x[1] ? "✓" : "✗"}${x[0]}${x[2] ? `（${x[2]}）` : ""}`).join("、")).join("\n"),
     `【事件紀錄】\n` + S.ev.filter(e => e.g !== "join" && e.t >= S.t0).slice(0, 160).map(e => `${mmss(e.t - S.t0)} ${e.w === "S" ? "系統" : e.w} ${e.xt || e.x}`).join("\n")];
   if (S.chat.length) L.push(`【對話】\n` + S.chat.slice(0, 80).map(x => `${x.w === "S" ? "引導" : x.w}：${x.voice && !x.x ? "（語音）" : x.x}`).join("\n"));
   const rf = ROLE_ORDER.filter(r => S.refl[r]); if (rf.length) L.push(`【學員自評】\n` + rf.map(r => `${r}：感受 ${S.refl[r].feel}；做得好 ${S.refl[r].good}；下次 ${S.refl[r].next}`).join("\n"));
-  return L.join("\n");
+  return noNames(S, L.join("\n"));
 }
 async function aiFb(S){
   const r = await api("simAI", { code: ST.code, key: ST.seat.key, kind: "fb", ctx: aiFbCtx(S) });
@@ -5320,7 +5328,7 @@ function reasonHint(S){
 }
 
 /* ================= 共用小工具 ================= */
-const SIM_VER = "2026.11.30-b";
+const SIM_VER = "2026.11.30-c";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -5764,7 +5772,7 @@ function npcTick(S){
   if (K.R && S.epiLast && !S.pulse && t - S.epiLast > 240000) once("ep" + S.epiLast, () => npcAct("R", { type: "remind", k: "epi" }));
 }
 async function soloCreate(btn){
-  const name = (() => { try { return localStorage.getItem("sim2-name") || ""; } catch (e) { return ""; } })() || "我";
+  const name = (() => { try { return localStorage.getItem("sim2-name") || ""; } catch (e) { return ""; } })() || "學員";
   const lab = btn.textContent; btn.disabled = true; btn.textContent = "準備 NPC 隊友中…";
   try {
     const r = await api("simCreate", { mode: "auto" }); if (!r || !r.ok) throw new Error((r && r.error) || "建立失敗");
@@ -5780,6 +5788,59 @@ function soloBarHTML(S){
   return `<section class="panel solobar"><div><b>🧍 單人練習</b><small>你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。紀錄 NPC 會提醒換手與 Epi 間隔。</small></div>
     ${S.status === "wait" ? `<button class="btn big shine" data-solo="start">▶ 開始演練</button>` : S.status === "run" ? `<button class="btn ghost" data-solo="end">結束演練</button>` : `<a class="btn" href="#b-${esc(ST.code)}" target="_blank" rel="noopener">📺 看大面板與講評</a>`}</section>`;
 }
+
+
+/* ================= 演練後 AI 教練：每個人針對「這一場」跟 AI 對話 =================
+   AI 先主動整理：這場我（這個角色）卡在哪、下次怎麼做、這個疾病的照護重點；之後可以自己追問。
+   只送角色代號與紀錄，不送姓名、員編；AI 不評分、不排名；內容是草稿，臨床以單位規範與教師為準。 */
+const COACH_SYS = `你是急診護理擬真教學的「演練後教練」，對象是急診護理師與 PGY。根據提供的這一場團隊急救擬真紀錄（虛擬病人），只針對「我的角色」回饋。
+規則：
+1. 繁體中文、台灣醫院用語，口吻溫和具體，像資深學姊帶學妹，不說教。
+2. 只能根據紀錄裡的時間點與事件，不可編造沒發生的事；紀錄沒有的就說「紀錄裡看不到」。
+3. 不評分、不排名、不跟其他人比較。
+4. 用藥寫法依本院習慣：Calcium gluconate 用原液 10 mL；過敏性休克先 Vena＋Oradexon，再給 Bosmin；血栓溶解用 Alteplase（不用 Tenecteplase）；止吐不用 Zofran；低血糖用 D50W；有機磷中毒 PAM 依指引 IV drip。劑量不確定時寫「依醫囑與單位規範」。
+5. 回答精簡：條列為主，每點一兩句，總長約 250–400 字。`;
+const COACH_FIRST = `請用下面四段回覆（每段用【】標題）：
+【這場的亮點】1–2 點，要有時間點。
+【可以更好的地方】2–3 點：發生什麼、為什麼重要（對病人的影響）。
+【下次可以這樣做】對應上面，具體到「什麼時候、說什麼、做什麼」。
+【這個疾病的照護重點】這個病例的病因／疾病，急診護理要注意的評估、處置、監測、交班重點 3–5 點。`;
+const CQ = ["我哪裡最需要加強？", "這個疾病怎麼照護？", "下次同樣狀況，前 2 分鐘該做什麼？", "這場的用藥重點？", "怎麼跟 Leader 閉環溝通比較好？"];
+const coachK = (c, r) => "sim2-coach-" + c + "-" + r;
+const coachGet = (c, r) => { try { return JSON.parse(sessionStorage.getItem(coachK(c, r)) || "null") || { msgs: [] }; } catch (e) { return { msgs: [] }; } };
+const coachPut = (c, r, v) => { try { sessionStorage.setItem(coachK(c, r), JSON.stringify(v)); } catch (e) {} };
+const COB = {};
+function coachCtx(S, role){
+  const c = CASE_BY[S.caseId], F = fCase(S), k = checklist(S), mine = (k.groups[role] || []).map(x => `${x[1] ? "✓" : x[1] === false ? "✗" : "－"}${x[0]}${x[2] ? `（${x[2]}）` : ""}`).join("、");
+  const myEv = S.ev.filter(e => e.w === role && e.t >= S.t0 && e.g !== "join").slice(0, 60).map(e => `${mmss(e.t - S.t0)} ${e.xt || e.x}`).join("\n");
+  const myCmd = S.cmds.filter(x => x.to === role || role === "L").slice(0, 40).map(x => `${mmss(x.t - S.t0)} → ${roleName(x.to)}：${x.x}${x.done ? `（完成 ${mmss(x.done - S.t0)}）` : x.ack ? "（只回應收到）" : "（沒有回應）"}`).join("\n");
+  return [`【我的角色】${ROLES[role][0]}（${ROLES[role][1]}）`, `【疾病／病例】${c ? c.n : "未設定"}${F && F.cause ? `；病因：${F.cause}` : ""}${c && c.brief ? `；${c.brief}` : ""}`,
+    `【我的達成清單】${mine || "無"}`, `【我做的事】\n${myEv || "（沒有紀錄）"}`, `【相關指令】\n${myCmd || "（沒有）"}`, `【整場紀錄】\n${aiFbCtx(S)}`].map(x => noNames(S, x)).join("\n").slice(0, 14000);
+}
+async function coachAsk(role, q, first){
+  const c = ST.code, st = coachGet(c, role); if (COB[c + role]) return; COB[c + role] = 1;
+  if (!first) st.msgs.push({ r: "me", x: q }); coachPut(c, role, st); coachPaint(true);
+  const hist = st.msgs.slice(-6).map(m => `${m.r === "me" ? "學員" : "教練"}：${m.x}`).join("\n");
+  const user = `${coachCtx(ST.S, role)}\n\n【之前的對話】\n${hist || "（無）"}\n\n【學員現在要的】\n${first ? COACH_FIRST : q}`;
+  let r = await api("aiDraft", { kind: "coach", sys: COACH_SYS, user });
+  if (!r || !r.ok) r = await api("aiDraft", { kind: "report", sys: COACH_SYS, user });
+  COB[c + role] = 0; const st2 = coachGet(c, role);
+  if (r && r.ok && r.text) st2.msgs.push({ r: "ai", x: String(r.text).slice(0, 3000) }); else { toast((r && r.error) || "AI 沒有回應，稍後再試", true); if (!first) st2.msgs.pop(); }
+  coachPut(c, role, st2); coachPaint(true);
+}
+const mdl = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/【(.+?)】/g, "<h4>$1</h4>").replace(/^\s*[-•・]\s?/gm, "• ").replace(/\n/g, "<br>").replace(/<\/h4><br>/g, "</h4>");
+function coachHTML(S, role){
+  if (!S || S.status !== "end" || !ROLES[role] || role === "T") return "";
+  const st = coachGet(ST.code, role), busy = !!COB[ST.code + role];
+  return `<section class="panel coach"><div class="coh"><b>🤖 AI 教練：這一場我可以怎麼更好？</b><small>只看你（${esc(ROLES[role][0])}）在這場的紀錄；不評分、不排名，不會送出姓名或員編。內容是 AI 草稿，臨床處置以單位規範與教師為準。</small></div>
+    ${st.msgs.length ? `<div class="comsg">${st.msgs.map(m => `<div class="cm ${m.r}">${m.r === "ai" ? mdl(m.x) : esc(m.x)}</div>`).join("")}${busy ? `<div class="cm ai wait">思考中…（約 10–20 秒）</div>` : ""}</div>`
+      : `<button class="btn big" data-coach="first" ${busy ? "disabled" : ""}>${busy ? "AI 整理中…（約 10–20 秒）" : "🤖 請 AI 看看我這場"}</button>`}
+    ${st.msgs.length ? `<div class="cochips">${CQ.map(q => role === "L" && /跟 Leader/.test(q) ? "怎麼下指令、確認閉環比較好？" : q).map(q => `<button data-cq="${esc(q)}" ${busy ? "disabled" : ""}>${esc(q)}</button>`).join("")}</div>
+      <div class="coin"><textarea id="coTxt" rows="2" placeholder="想問的事，例如：VF 電擊後多久再看心律？"></textarea><button class="btn" data-coach="send" ${busy ? "disabled" : ""}>送出</button></div>` : ""}</section>`;
+}
+function coachPaint(force){ const el = $("coachBox"); if (!el || !ST.seat) return; const h = coachHTML(ST.S, ST.seat.role); if (!force && el._h === h) return;
+  const v = $("coTxt") ? $("coTxt").value : "", f = document.activeElement && document.activeElement.id === "coTxt"; el.innerHTML = h; el._h = h;
+  if ($("coTxt")) { $("coTxt").value = v; if (f) $("coTxt").focus(); } const box = el.querySelector(".comsg"); if (box && force) box.scrollTop = box.scrollHeight; }
 
 async function hostAct(a){
   const S = ST.S; const extra = {};
@@ -5809,7 +5870,11 @@ function player(code){
       ${role !== "T" && !more.length ? `<button class="mini" id="addRole">＋兼任</button>` : ""}
       ${role !== "T" && more.length ? `<div class="rsw">${[{ role }, ...more].map(s => `<button class="${s.role === role ? "on" : ""}" data-sw="${s.role}" style="--rc:${ROLES[s.role][2]}">${ROLES[s.role][0]}</button>`).join("")}<button class="add" id="addRole">＋兼任</button></div>` : ""}
       ${role !== "T" ? `<div class="rsadd" id="rsAdd" hidden><small>人少時一個人可以兼兩、三個角色，上面切換畫面：</small><div class="chips">${ROLE_ORDER.filter(k => k !== role && !more.some(s => s.role === k)).map(k => `<button data-add="${k}" style="--rc:${ROLES[k][2]}">${ROLES[k][0]}</button>`).join("")}</div></div>` : ""}</section>
-    <div id="soloBar"></div>${chatStripHTML()}<div id="pBody" style="--rc:${info[2]}"></div>${chatDockHTML()}`;
+    <div id="soloBar"></div>${chatStripHTML()}<div id="pBody" style="--rc:${info[2]}"></div><div id="coachBox"></div>${chatDockHTML()}`;
+  $("coachBox").onclick = e => { const b = e.target.closest("[data-coach]"), q = e.target.closest("[data-cq]"), r = ST.seat && ST.seat.role; if (!r) return;
+    if (b && b.dataset.coach === "first") coachAsk(r, "", true);
+    if (b && b.dataset.coach === "send") { const x = ($("coTxt").value || "").trim().slice(0, 300); if (!x) return toast("請先輸入問題"); $("coTxt").value = ""; coachAsk(r, x); }
+    if (q) coachAsk(r, q.dataset.cq); };
   $("soloBar").onclick = async e => { const b = e.target.closest("[data-solo]"); if (!b) return; b.disabled = true; await soloHost({ type: b.dataset.solo === "start" ? "start" : "end" }); b.disabled = false; };
   CD.seen = -1; CD.open = false; chatWire();
   $("swRole").onclick = () => { if (!confirm("離開「" + info[0] + "」，換一個角色？")) return; seatSet(code, null); go("j-" + code); };
@@ -5884,7 +5949,7 @@ function player(code){
     if (ST.S && ST.S.status !== "run" && role !== "T" && e.target.closest("[data-a]")) return toast(ST.S.status === "wait" ? "還沒開始，等主持人按「開始演練」" : "演練已結束", true);
     await P.click(e, ST.S, ui, () => { ui.lastKey = ""; paint(ST.S); });
   };
-  startRoom(code, S => { const h = soloBarHTML(S); if ($("soloBar") && $("soloBar")._h !== h) { $("soloBar").innerHTML = h; $("soloBar")._h = h; } }, paint);
+  startRoom(code, S => { coachPaint(); const h = soloBarHTML(S); if ($("soloBar") && $("soloBar")._h !== h) { $("soloBar").innerHTML = h; $("soloBar")._h = h; } }, paint);
 }
 /* 輪流壓胸：每支手機都有「我接手壓胸」，兩分鐘到會閃 */
 function compBar(S, role){
