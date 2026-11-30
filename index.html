@@ -2052,6 +2052,13 @@ details.scenep summary{cursor:pointer;font-weight:800}
 .intrt .itq{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){.intr,.intr.alert,.intr .iav,.im,.im.typing i{animation:none}}
 
+
+.w3tog{margin-left:auto}.sch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w3bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 8px}
+.w3seg{display:flex;gap:4px;flex-wrap:wrap}.w3seg button{border:1px solid #CBD5DC;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;color:#334}
+.w3seg button.on{background:#1F3A4D;color:#fff;border-color:#1F3A4D}
+.w3stage{position:relative;border-radius:14px;overflow:hidden;background:#EAF0F3;min-height:280px;touch-action:none}.w3stage canvas{display:block;width:100%}
+.w3load{padding:40px;text-align:center;color:#667}.w3tip{color:#778;display:block;margin-top:6px}
 </style>
 </head>
 <body>
@@ -2980,6 +2987,347 @@ function scFeats(S){
   const L = SC_FEAT[S.caseId] || [], asked = new Set(S.asks.map(q => q.k));
   return new Set(L.filter(([, ks]) => ks.some(k => asked.has(k))).map(([f]) => f));
 }
+/* ===== 3D 急救區（嘉基急診急救室配置＋關節人形） =====
+   座標：公尺；x 西(-)→東(+)，z 北(-)→南(+)。床位配置取自「急救室 3D 模型」原始配置。
+   只在大面板用，按「3D」才載入 three.js。 */
+const WARD = (() => {
+  const W = 14.4, D = 7.7, H = 3;
+  const BEDS = { C9: [-5.14, 1.8], C8: [-3.09, 1.8], C7: [-0.55, 1.6], C6: [1.13, 1.6], C5: [3.94, 1.8], C3: [5.93, 1.8] };
+  const SIMBEDS = ["C5", "C3"];
+  const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  /* 角色站位（以模擬床為準的本地座標：病人頭朝 -x、腳朝 +x；z+ 為病人左側）[x, z, 面向角度] */
+  const POS = { L: [2.05, 0, -Math.PI / 2], C: [-.08, .78, Math.PI], A: [-1.38, 0, Math.PI / 2], D: [.45, -.78, 0], M: [-.55, 1.25, Math.PI * 1.05], R: [2.1, 1.5, -Math.PI * .78] };
+  let T = null, R = null, scene, cam, root, ward, sim, el, raf = 0, S = null, vis = false, on = false, loading = null;
+  let monTex = null, monCv = null, defTex = null, people = {}, pat = null, gear = {}, view = LS("sim2-3dview") || "side", auto = false;
+  let orb = { th: .9, ph: 1.0, r: 7, tx: 0, ty: .9, tz: 0 }, drag = null, lastShock = 0, lastDrug = 0, fp = false;
+
+  function load(){
+    if (window.THREE) return Promise.resolve(window.THREE);
+    if (loading) return loading;
+    loading = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; s.onload = () => ok(window.THREE); s.onerror = no; document.head.appendChild(s); });
+    return loading;
+  }
+  const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .75, metalness: .05 }, o));
+  const mesh = (g, m, x = 0, y = 0, z = 0, sh = true) => { const k = new T.Mesh(g, m); k.position.set(x, y, z); k.castShadow = sh; k.receiveShadow = true; return k; };
+  const box = (w, h, d, c, x, y, z, o) => mesh(new T.BoxGeometry(w, h, d), M(c, o), x, y, z);
+  const cyl = (rt, rb, h, c, o, seg = 14) => new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg), M(c, o));
+  const sph = (r, c, o) => new T.Mesh(new T.SphereGeometry(r, 18, 14), M(c, o));
+  const label = (txt, col, sc = 1) => { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 72; const g = cv.getContext("2d");
+    g.font = "bold 34px system-ui,'Noto Sans TC',sans-serif"; const w = Math.min(244, g.measureText(txt).width + 44);
+    g.fillStyle = "rgba(255,255,255,.94)"; g.strokeStyle = col; g.lineWidth = 5; const x = (256 - w) / 2;
+    g.beginPath(); g.moveTo(x + 18, 6); g.arcTo(x + w, 6, x + w, 66, 18); g.arcTo(x + w, 66, x, 66, 18); g.arcTo(x, 66, x, 6, 18); g.arcTo(x, 6, x + w, 6, 18); g.fill(); g.stroke();
+    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 128, 38);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), depthTest: false, transparent: true })); s.scale.set(.9 * sc, .25 * sc, 1); s.renderOrder = 9; return s; };
+
+  /* ---------- 關節人形 ---------- */
+  function human(o){
+    const scrub = M(o.scrub), pant = M(o.pant || o.scrub), skin = M(o.skin || 0xE8B894, { roughness: .6 }), hair = M(o.hair || 0x2B2018), shoe = M(0xF4F4F4);
+    const P = { root: new T.Group() }; const r = P.root;
+    const hips = P.hips = new T.Group(); hips.position.y = .93; r.add(hips);
+    const pel = cyl(.15, .14, .16, 0, {}, 14); pel.material = pant; pel.scale.z = .72; hips.add(pel); pel.castShadow = true;
+    const spine = P.spine = new T.Group(); spine.position.y = .06; hips.add(spine);
+    const tor = P.torso = cyl(.2, .155, .5, 0, {}, 16); tor.material = scrub; tor.position.y = .25; tor.scale.z = .66; tor.castShadow = true; spine.add(tor);
+    const sh = cyl(.2, .2, .08, 0, {}, 16); sh.material = scrub; sh.position.y = .5; sh.scale.z = .66; spine.add(sh);
+    if (o.vneck !== false) { const v = new T.Mesh(new T.CircleGeometry(.06, 3), skin); v.position.set(0, .47, .135); v.rotation.z = Math.PI; spine.add(v); }
+    if (o.badge) { const b = box(.06, .08, .01, o.badge, .1, .38, .137); spine.add(b); }
+    const neck = P.neck = new T.Group(); neck.position.y = .55; spine.add(neck);
+    const nk = cyl(.05, .055, .09, 0); nk.material = skin; nk.position.y = .03; neck.add(nk);
+    const head = P.head = new T.Group(); head.position.y = .16; neck.add(head);
+    const hd = sph(.105, 0); hd.material = skin; hd.scale.set(.95, 1.12, 1); hd.castShadow = true; head.add(hd);
+    const hr = new T.Mesh(new T.SphereGeometry(.112, 18, 12, 0, Math.PI * 2, 0, Math.PI * .55), hair); hr.position.set(0, .015, -.012); hr.scale.set(.97, 1.08, 1.02); head.add(hr);
+    if (o.cap) { const cp = new T.Mesh(new T.SphereGeometry(.118, 18, 10, 0, Math.PI * 2, 0, Math.PI * .42), M(o.cap)); cp.position.y = .03; cp.scale.set(.98, 1.05, 1.03); head.add(cp); }
+    [-.038, .038].forEach(x => { const e = sph(.012, 0x1A1A1A); e.position.set(x, .02, .098); head.add(e); });
+    if (o.mask) { const mk = new T.Mesh(new T.SphereGeometry(.09, 14, 8, -Math.PI * .42, Math.PI * .84, Math.PI * .45, Math.PI * .32), M(o.mask, { side: T.DoubleSide })); mk.position.set(0, -.01, .02); mk.scale.set(1, 1, 1.05); head.add(mk); }
+    else { const m = box(.035, .006, .006, 0xA0524A, 0, -.045, .1); head.add(m); }
+    const arm = s => { const A = {}; A.sh = new T.Group(); A.sh.position.set(s * .225, .47, 0); spine.add(A.sh);
+      const ua = cyl(.052, .044, .28, 0); ua.material = scrub; ua.position.y = -.13; ua.castShadow = true; A.sh.add(ua);
+      const sl = sph(.056, 0); sl.material = scrub; A.sh.add(sl);
+      A.el = new T.Group(); A.el.position.y = -.27; A.sh.add(A.el);
+      const fa = cyl(.042, .034, .25, 0); fa.material = o.glove ? M(o.glove) : skin; fa.position.y = -.125; fa.castShadow = true; A.el.add(fa);
+      A.hand = new T.Group(); A.hand.position.y = -.26; A.el.add(A.hand);
+      const hn = sph(.045, 0); hn.material = o.glove ? M(o.glove) : skin; hn.scale.set(.8, 1.1, .5); A.hand.add(hn); return A; };
+    P.armL = arm(1); P.armR = arm(-1);
+    const leg = s => { const L = {}; L.hip = new T.Group(); L.hip.position.set(s * .085, -.04, 0); hips.add(L.hip);
+      const th = cyl(.068, .055, .44, 0); th.material = pant; th.position.y = -.21; th.castShadow = true; L.hip.add(th);
+      L.kn = new T.Group(); L.kn.position.y = -.43; L.hip.add(L.kn);
+      const sn = cyl(.052, .042, .42, 0); sn.material = pant; sn.position.y = -.2; sn.castShadow = true; L.kn.add(sn);
+      const ft = box(.085, .06, .21, 0, 0, -.43, .045); ft.material = shoe; L.kn.add(ft); return L; };
+    P.legL = leg(1); P.legR = leg(-1);
+    P.cur = {}; return P;
+  }
+  /* 姿勢：各關節目標角度；每格平滑靠近 */
+  const POSE = {
+    stand: { sp: .05, hd: 0, lsx: -.25, lsz: .1, lex: -.35, rsx: -.25, rsz: -.1, rex: -.35, hy: 0, kn: 0, hip: 0 },
+    cpr: { sp: .62, hd: -.25, lsx: -1.55, lsz: -.18, lex: 0, rsx: -1.55, rsz: .18, rex: 0, hy: -.02, kn: .12, hip: -.12 },
+    bvm: { sp: .38, hd: -.35, lsx: -1.35, lsz: -.25, lex: -.55, rsx: -1.35, rsz: .25, rex: -.55, hy: 0, kn: .05, hip: -.05 },
+    hands: { sp: .2, hd: -.3, lsx: -1.0, lsz: -.12, lex: -.9, rsx: -1.0, rsz: .12, rex: -.9, hy: 0, kn: 0, hip: 0 },
+    clear: { sp: -.05, hd: .1, lsx: -.1, lsz: .55, lex: -1.9, rsx: -.1, rsz: -.55, rex: -1.9, hy: 0, kn: 0, hip: 0 },
+    point: { sp: .02, hd: 0, lsx: -.2, lsz: .25, lex: -1.6, rsx: -1.45, rsz: -.08, rex: -.1, hy: 0, kn: 0, hip: 0 },
+    write: { sp: .12, hd: -.45, lsx: -.75, lsz: -.25, lex: -1.15, rsx: -.6, rsz: .2, rex: -1.3, hy: 0, kn: 0, hip: 0 },
+    push: { sp: .15, hd: -.2, lsx: -1.1, lsz: -.1, lex: -.7, rsx: -.6, rsz: .1, rex: -1.2, hy: 0, kn: 0, hip: 0 }
+  };
+  function pose(P, name, k, extra){
+    const p = Object.assign({}, POSE[name] || POSE.stand, extra || {}), c = P.cur;
+    for (const n in p) c[n] = c[n] === undefined ? p[n] : c[n] + (p[n] - c[n]) * k;
+    P.spine.rotation.x = c.sp; P.neck.rotation.x = c.hd;
+    P.armL.sh.rotation.set(c.lsx, 0, c.lsz); P.armL.el.rotation.x = c.lex;
+    P.armR.sh.rotation.set(c.rsx, 0, c.rsz); P.armR.el.rotation.x = c.rex;
+    P.hips.position.y = .93 + c.hy; P.legL.hip.rotation.x = P.legR.hip.rotation.x = c.hip;
+    P.legL.kn.rotation.x = P.legR.kn.rotation.x = c.kn;
+  }
+
+  /* ---------- 病人（關節人形躺平） ---------- */
+  function patient(){
+    const P = human({ scrub: 0xB9D3C4, pant: 0xB9D3C4, skin: 0xE6BFA0, hair: 0x6D6D6D, vneck: false });
+    const out = new T.Group(), mid = new T.Group(); mid.rotation.x = -Math.PI / 2; out.rotation.y = Math.PI / 2; out.add(mid); mid.add(P.root);
+    P.root.position.y = -.93; P.out = out;
+    /* 躺平：手放身側、腿伸直；病人袍上的花紋 */
+    P.armL.sh.rotation.z = .08; P.armR.sh.rotation.z = -.08;
+    const dots = new T.Group(); for (let i = 0; i < 10; i++) { const d = new T.Mesh(new T.CircleGeometry(.014, 6), M(0xFFFFFF)); const a = i * 2.4; d.position.set(Math.sin(a) * .12, .08 + (i % 5) * .09, .133); dots.add(d); } P.spine.add(dots);
+    /* 胸前的貼片、導程、氣管內管、面罩、IV 部位、IO 部位 */
+    const g = P.gear = {};
+    g.pads = new T.Group(); const pd = (x, y) => { const k = box(.1, .13, .008, 0xF1F1F1, x, y, .14); k.add(box(.08, .11, .004, 0xD94A3A, 0, 0, .004)); g.pads.add(k); };
+    pd(-.08, .4); pd(.1, .2); P.spine.add(g.pads);
+    g.leads = new T.Group(); [[-.12, .42], [.12, .42], [.1, .12]].forEach(([x, y], i) => { const k = mesh(new T.CircleGeometry(.018, 10), M([0xFFFFFF, 0x222222, 0xD33][i]), x, y, .136); g.leads.add(k); }); P.spine.add(g.leads);
+    g.ett = cyl(.012, .012, .2, 0xE9F4FF, { transparent: true, opacity: .85 }); g.ett.rotation.x = Math.PI / 2; g.ett.position.set(0, -.05, .18); P.head.add(g.ett);
+    g.mask = new T.Mesh(new T.ConeGeometry(.07, .08, 16, 1, true), M(0xDDF2FF, { transparent: true, opacity: .6, side: T.DoubleSide })); g.mask.rotation.x = -Math.PI / 2; g.mask.position.set(0, -.02, .13); P.head.add(g.mask);
+    g.nc = new T.Mesh(new T.TorusGeometry(.085, .005, 6, 24, Math.PI), M(0xDDF2FF)); g.nc.position.set(0, -.015, .02); g.nc.rotation.set(Math.PI / 2, 0, Math.PI); P.head.add(g.nc);
+    g.iv = box(.04, .03, .03, 0xFFFFFF, 0, -.2, .04); P.armR.el.add(g.iv);
+    g.io = cyl(.018, .018, .05, 0x2F6FD0); g.io.rotation.x = Math.PI / 2; g.io.position.set(0, -.08, .06); P.legR.kn.add(g.io);
+    return P;
+  }
+
+  /* ---------- 房間 ---------- */
+  function floorTex(){ const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d");
+    g.fillStyle = "#DCE3E6"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(90,110,120,.18)"; g.lineWidth = 2;
+    for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
+    for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(80,90,100,${Math.random() * .06})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+    const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(W / 1.2, D / 1.2); return t; }
+  function plainBed(x, w, simBed){
+    const g = new T.Group(); g.position.set(x, 0, -2.63);
+    const fl = mesh(new T.PlaneGeometry(w, 2.4), M(simBed ? 0xF6D9D4 : 0xE8EEF1), 0, .005, 0, false); fl.rotation.x = -Math.PI / 2; g.add(fl);
+    if (!simBed) { g.add(bedMesh()); }
+    return g;
+  }
+  function bedMesh(){
+    const g = new T.Group();
+    g.add(box(.95, .08, 2.05, 0x9AA6AE, 0, .48, 0, { metalness: .4 }));
+    [[-.4, -.9], [.4, -.9], [-.4, .9], [.4, .9]].forEach(([x, z]) => { g.add(box(.05, .44, .05, 0x7D8890, x, .24, z, { metalness: .5 })); const w = cyl(.06, .06, .04, 0x333333); w.rotation.z = Math.PI / 2; w.position.set(x, .06, z); g.add(w); });
+    g.add(box(.88, .14, 1.98, 0xF3F7FA, 0, .59, 0));
+    g.add(box(.9, .02, 1.3, 0xBFD8EA, 0, .67, .32));
+    const pil = box(.5, .08, .32, 0xFFFFFF, 0, .7, -.78); g.add(pil);
+    [-.48, .48].forEach(x => g.add(box(.03, .18, 1.1, 0xC7D0D6, x, .72, .1, { metalness: .4 })));
+    g.add(box(.95, .4, .05, 0xB9C4CB, 0, .82, 1.03)); g.add(box(.95, .5, .05, 0xB9C4CB, 0, .86, -1.03));
+    return g;
+  }
+  function buildRoom(){
+    const g = new T.Group();
+    const fl = mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({ map: floorTex(), roughness: .9 }), 0, 0, 0, false); fl.rotation.x = -Math.PI / 2; g.add(fl);
+    const wm = M(0xF5F7F8, { transparent: true, opacity: .55 }), wl = (x, z, w, d) => { const k = mesh(new T.BoxGeometry(w, H, d), wm, x, H / 2, z, false); g.add(k); };
+    const n1 = -W / 2 + .12, n2 = n1 + 1.0; wl((n2 + W / 2) / 2, -D / 2, W / 2 - n2, .15); wl((-W / 2 + n1) / 2, -D / 2, n1 + W / 2, .15);
+    wl(-W / 2, 0, .15, D);
+    const s1 = -W / 2 + .95, s2 = s1 + 1.0; wl((-W / 2 + s1) / 2, D / 2, s1 + W / 2, .15); wl((s2 + W / 2) / 2, D / 2, .15 + W / 2 - s2, .15);
+    const e1 = .1, e2 = 2.3; wl(W / 2, (-D / 2 + e1) / 2, .15, e1 + D / 2); wl(W / 2, (e2 + D / 2) / 2, .15, D / 2 - e2);
+    /* 北牆床頭櫃（C6–C9）、柱、車 */
+    g.add(box(3.4, 2.2, .35, 0x2A3238, -3.82, 1.1, -3.65)); g.add(box(3.3, 2.2, .35, 0x2A3238, .37, 1.1, -3.65));
+    [[-1.7, -3.55], [2.34, -3.55], [-1.79, 2.15], [2.3, 2.05]].forEach(([x, z]) => g.add(box(.6, H, .6, 0x8A8F92, x, H / 2, z)));
+    g.add(box(.6, 1, .5, 0x5BBF6A, -1.7, .5, -2.94)); g.add(box(.6, 1, .5, 0x5BBF6A, -1.7, .5, 1.45)); g.add(box(.6, 1, .5, 0x5BBF6A, 2.34, .5, 1.28));
+    g.add(crashCart(2.34, -2.75));
+    g.add(box(.5, 1.2, .5, 0xD9822B, 6.87, .6, -3.4));
+    g.add(box(.83, 1.6, 2.2, 0x2A3238, -6.79, .8, .31)); g.add(box(.83, 1.6, 2.54, 0x2A3238, -6.79, .8, 2.68));
+    g.add(box(1.82, .9, 1.2, 0xE05555, -.02, .45, 1.25)); g.add(box(1.5, 1.1, 1.1, 0x2A3238, -.55, .55, 3.3)); g.add(box(1.1, 1.8, 1.1, 0x9AA3A8, .77, .9, 3.3));
+    g.add(box(.65, 1.8, 1.3, 0xB7A98A, -1.79, .9, 3.15)); g.add(box(.65, .9, 1.5, 0x8FD3E0, 2.3, .45, 3.1)); g.add(box(2.2, 1.8, .6, 0xC9B99A, -3.25, .9, 3.5));
+    g.add(box(1.37, 1, 1.13, 0xF2D35B, 6.33, .5, 3.1)); g.add(box(.45, 1.1, .5, 0x4A5A8A, -2.35, .55, 2.15));
+    const c10 = new T.Group(); c10.position.set(-3.5, 0, 2.0); c10.rotation.y = Math.PI; c10.add(bedMesh()); g.add(c10);
+    const c2 = new T.Group(); c2.position.set(4.27, 0, 2.65); c2.rotation.y = Math.PI; c2.add(bedMesh()); g.add(c2);
+    const lb = (t, x, z, c = "#2C4A5A") => { const s = label(t, c, .9); s.position.set(x, 1.55, z); g.add(s); };
+    lb("C10", -3.5, 2.0); lb("C2", 4.27, 2.65); lb("C1", 6.33, 3.1); lb("急救車", 2.34, -2.75, "#C2410C");
+    lb("往檢傷", W / 2 - .3, 1.2, "#1F7A5A"); lb("C9 旁門", (n1 + n2) / 2, -D / 2 + .4, "#1F7A5A"); lb("藥局側", -W / 2 + .4, -1, "#1F7A5A");
+    return g;
+  }
+  function crashCart(x, z){ const g = new T.Group(); g.position.set(x, 0, z);
+    g.add(box(.6, .95, .5, 0xD9480F, 0, .52, 0)); [.3, .5, .7].forEach(y => g.add(box(.62, .015, .52, 0x9A3412, 0, y, 0)));
+    [[-.25, -.2], [.25, -.2], [-.25, .2], [.25, .2]].forEach(([a, b]) => { const w = cyl(.04, .04, .03, 0x222222); w.rotation.z = Math.PI / 2; w.position.set(a, .04, b); g.add(w); });
+    return g; }
+
+  /* ---------- 模擬床（病人＋設備＋隊員） ---------- */
+  function buildSim(bed){
+    if (sim) { ward.remove(sim); }
+    const x = BEDS[bed][0]; sim = new T.Group(); sim.position.set(x, 0, -2.05); sim.rotation.y = -Math.PI / 2; ward.add(sim);
+    const bd = bedMesh(); bd.rotation.y = Math.PI / 2; sim.add(bd);
+    pat = patient(); pat.out.position.set(-.08, .78, 0); sim.add(pat.out);
+    /* CPR 板 */
+    const brd = box(.5, .02, .55, 0x1F2937, -.35, .665, 0); sim.add(brd); gear.board = brd;
+    /* 床頭牆：監視器（畫面同步大面板監視器） */
+    const mon = new T.Group(); mon.position.set(-1.8, 1.75, .55); mon.rotation.y = Math.PI / 2; sim.add(mon);
+    mon.add(box(.62, .44, .08, 0x1F2933, 0, 0, 0)); monCv = document.createElement("canvas"); monCv.width = 512; monCv.height = 340;
+    monTex = new T.CanvasTexture(monCv); const scr = new T.Mesh(new T.PlaneGeometry(.56, .37), new T.MeshBasicMaterial({ map: monTex })); scr.position.z = .042; mon.add(scr);
+    mon.add(box(.06, .06, .4, 0x667788, 0, 0, -.24));
+    /* 氧氣、抽吸 */
+    sim.add(box(.08, .2, .08, 0x2E8B57, -1.82, 1.3, -.35)); sim.add(box(.12, .25, .12, 0xE5E7EB, -1.82, 1.25, -.6));
+    /* 電擊器推車（D 那一側） */
+    const dc = new T.Group(); dc.position.set(.95, 0, -1.15); dc.rotation.y = -.4; sim.add(dc);
+    dc.add(box(.55, .85, .45, 0x8A9BA8, 0, .47, 0, { metalness: .3 })); const df = box(.42, .26, .3, 0xF2C230, 0, 1.03, 0); dc.add(df);
+    const dcv = document.createElement("canvas"); dcv.width = 128; dcv.height = 80; defTex = { cv: dcv, t: new T.CanvasTexture(dcv) };
+    const ds = new T.Mesh(new T.PlaneGeometry(.2, .12), new T.MeshBasicMaterial({ map: defTex.t })); ds.position.set(0, 1.08, .152); dc.add(ds);
+    gear.defib = dc;
+    /* 點滴架 */
+    const pole = new T.Group(); pole.position.set(-.85, 0, .72); sim.add(pole);
+    const pl = cyl(.012, .012, 1.9, 0xC0C8CE, { metalness: .6 }); pl.position.y = .95; pole.add(pl);
+    const bag = box(.12, .18, .04, 0xE6F4FF, 0, 1.75, .06, { transparent: true, opacity: .8 }); pole.add(bag); gear.bag = bag;
+    const bag2 = box(.12, .18, .04, 0xFFF1D6, 0, 1.75, -.06, { transparent: true, opacity: .8 }); pole.add(bag2); gear.bag2 = bag2;
+    gear.pole = pole;
+    /* 呼吸器（插管後出現） */
+    const vent = new T.Group(); vent.position.set(-1.45, 0, -.75); vent.add(box(.45, 1.1, .45, 0xE5E7EB, 0, .55, 0)); vent.add(box(.35, .25, .05, 0x111827, 0, 1.25, .2)); sim.add(vent); gear.vent = vent;
+    /* 甦醒球（A 手上） */
+    const bvm = new T.Group(); const ball = sph(.08, 0x2B6CB0); ball.scale.set(1.6, 1, 1); bvm.add(ball); const res = sph(.06, 0x8AB4E8, { transparent: true, opacity: .6 }); res.position.x = -.2; res.scale.set(1.3, 1, 1); bvm.add(res);
+    sim.add(bvm); gear.bvm = bvm; gear.ball = ball;
+    /* 線：貼片線、IV 管 */
+    gear.lines = new T.Group(); sim.add(gear.lines);
+    /* 電擊閃光 */
+    gear.flash = new T.PointLight(0xBFE3FF, 0, 3); gear.flash.position.set(-.3, 1.3, 0); sim.add(gear.flash);
+    gear.drugPop = label("💉 給藥", "#1B7D63", .8); gear.drugPop.position.set(-.85, 2.1, .72); gear.drugPop.visible = false; sim.add(gear.drugPop);
+    /* 隊員 */
+    people = {};
+    const look = { L: [0x5B47B5, 0x3F2F8A], C: [0xC63D2F, 0x8E2A20], A: [0x1D74A0, 0x15506E], D: [0xB7790A, 0x7A5106], M: [0x1B7D63, 0x135845], R: [0x56677A, 0x3A4655] };
+    const skins = [0xE8B894, 0xD9A47E, 0xF0C8A8, 0xC99472, 0xE2B08C, 0xF2CBAE], hairs = [0x2B2018, 0x111111, 0x4A3222, 0x1B1B1B, 0x3B2A1E, 0x252525];
+    ROLE_ORDER.forEach((k, i) => { const P = human({ scrub: look[k][0], pant: look[k][1], skin: skins[i], hair: hairs[i], cap: k === "A" || k === "C" ? 0x9BC6E8 : null, mask: k === "A" ? 0xCFE6F7 : null, glove: ["C", "A", "M"].includes(k) ? 0x8CB8E6 : null, badge: 0xFFFFFF });
+      const [px, pz, a] = POS[k]; P.root.position.set(px, 0, pz); P.root.rotation.y = a; P.k = k;
+      const lb = label(ROLES[k][0], ROLES[k][2], .95); lb.position.y = 2.0; P.root.add(lb);
+      if (k === "R") { const cb = box(.22, .3, .015, 0x8B5E3C, 0, -.02, .05); const pp = box(.18, .24, .004, 0xFFFFFF, 0, 0, .01); cb.add(pp); cb.rotation.x = -1.1; P.armL.hand.add(cb); }
+      if (k === "M") { const sy = cyl(.012, .012, .12, 0xFFFFFF); sy.rotation.x = Math.PI / 2; sy.position.z = .05; P.armR.hand.add(sy); }
+      sim.add(P.root); people[k] = P; pose(P, "stand", 1); });
+    const bl = label(bed + " 擬真床", "#C8102E", .9); bl.position.set(-1.9, 2.6, 0); sim.add(bl);
+    setView(view, true);
+  }
+
+  /* ---------- 相機 ---------- */
+  const simW = (lx, ly, lz) => { const v = new T.Vector3(lx, ly, lz); sim.localToWorld(v); return v; };
+  function setView(v, quiet){
+    view = v; LS("sim2-3dview", v); fp = v === "lead"; const c = simW(0, .9, 0);
+    if (v === "all") orb = { th: .55, ph: .95, r: 11, tx: 0, ty: .5, tz: 0 };
+    else if (v === "side") orb = { th: .55, ph: 1.0, r: 4.6, tx: c.x, ty: .9, tz: c.z };
+    else if (v === "head") orb = { th: Math.PI, ph: .42, r: 3.2, tx: c.x, ty: .9, tz: c.z };
+    else if (v === "top") orb = { th: Math.PI, ph: .12, r: 5.2, tx: c.x, ty: .9, tz: c.z };
+    if (el) el.querySelectorAll("[data-wv]").forEach(b => b.classList.toggle("on", b.dataset.wv === v));
+    if (!quiet) kick();
+  }
+  function placeCam(){
+    if (fp && sim) { const e = simW(POS.L[0] - .05, 1.6, POS.L[1]), t = simW(-.25, .85, 0); cam.position.copy(e); cam.lookAt(t); cam.fov = 62; cam.updateProjectionMatrix(); return; }
+    if (cam.fov !== 45) { cam.fov = 45; cam.updateProjectionMatrix(); }
+    const o = orb; cam.position.set(o.tx + o.r * Math.sin(o.ph) * Math.sin(o.th), o.ty + o.r * Math.cos(o.ph), o.tz + o.r * Math.sin(o.ph) * Math.cos(o.th)); cam.lookAt(o.tx, o.ty, o.tz);
+  }
+  function bindDrag(cv){
+    const pts = new Map(); let pinch = 0;
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (fp) { fp = false; view = "free"; el.querySelectorAll("[data-wv]").forEach(b => b.classList.remove("on")); } });
+    cv.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 1) { orb.th -= dx * .006; orb.ph = Math.min(1.5, Math.max(.08, orb.ph - dy * .005)); }
+      else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orb.r = Math.min(16, Math.max(1.6, orb.r * pinch / d)); pinch = d; }
+      kick(); });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("wheel", e => { e.preventDefault(); orb.r = Math.min(16, Math.max(1.6, orb.r * (1 + Math.sign(e.deltaY) * .1))); kick(); }, { passive: false });
+  }
+
+  /* ---------- 每格更新 ---------- */
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function lineBetween(a, b, col){ const g = new T.BufferGeometry().setFromPoints([a, b]); return new T.Line(g, new T.LineBasicMaterial({ color: col })); }
+  function frame(){
+    raf = 0; if (!on || !vis || !S || !sim) return;
+    const now = NOW(), t = performance.now() / 1000, arrest = !S.pulse && S.rhythm !== "none", rosc = !!S.roscAt && S.pulse, run = S.status === "run";
+    const pads = S.monitor && S.ev.some(e => e.g === "pads" && /貼片/.test(e.x)), dev = S.airway.dev, ett = !!S.airway.ett;
+    const shock = S.shocks.filter(x => x.delivered).slice(-1)[0], sAge = shock ? now - shock.t : 1e9, lastD = S.drugs.slice(-1)[0], dAge = lastD ? now - lastD.t : 1e9;
+    const cpr = !!S.cpr && run;
+    /* 病人外觀 */
+    const sk = arrest ? 0xC2A89C : rosc ? 0xEDBE9C : 0xE6BFA0; pat.root.traverse(o => { if (o.isMesh && o.material && o.material.userData.skin) o.material.color.setHex(sk); });
+    const ph = (t * 110 / 60) % 1, comp = cpr ? Math.max(0, Math.sin(ph * Math.PI * 2)) : 0;
+    pat.torso.scale.z = .66 * (1 - comp * .16); pat.out.position.y = .78 + (sAge < 260 ? .06 * Math.sin(sAge / 260 * Math.PI) : 0);
+    pat.neck.rotation.x = rosc ? -.05 : .12; pat.head.rotation.y = arrest ? .25 : 0;
+    const g = pat.gear; g.pads.visible = pads; g.leads.visible = S.monitor && !pads; g.ett.visible = ett;
+    g.mask.visible = !ett && (["bvm", "opa", "npa", "sga"].includes(dev) || (S.o2 && S.o2.dev && !["nc", "off", ""].includes(S.o2.dev)));
+    g.nc.visible = !ett && !g.mask.visible && !!(S.o2 && S.o2.dev === "nc"); g.iv.visible = S.iv === "IV"; g.io.visible = S.iv === "IO";
+    gear.vent.visible = ett && !arrest; gear.bag.visible = !!S.iv; gear.bag2.visible = !!S.iv && S.drugs.length > 0;
+    const bagOn = !ett || arrest ? (["bvm", "opa", "npa", "sga"].includes(dev) || ett) : false;
+    /* 隊員動作 */
+    const seated = ROLE_ORDER.filter(k => S.seats && S.seats[k]), showAll = !seated.length;
+    const k = .14;
+    for (const r of ROLE_ORDER) { const P = people[r]; P.root.visible = (showAll || seated.includes(r)) && !(fp && r === "L"); if (!P.root.visible) continue;
+      let ps = "stand", ex = null;
+      if (r === "C") { if (cpr) { ps = "cpr"; ex = { sp: .62 + comp * .1, hy: -.02 - comp * .05 }; } else if (arrest && run) ps = "hands"; }
+      else if (r === "A") { if (bagOn && run) { ps = "bvm"; const sq = ((t % (ett ? 6 : 6)) < .7) ? 1 : 0; ex = { lex: -.55 - sq * .35, rex: -.55 - sq * .35 }; } }
+      else if (r === "D") { if (sAge < 1500) ps = "clear"; else if (S.defib && S.defib.charged) ps = "hands"; else if (S.monitor) ps = "push"; }
+      else if (r === "M") { if (dAge < 6000) ps = "push"; else if (S.iv) ps = "hands"; }
+      else if (r === "L") { ps = (Math.floor(t / 7) % 3 === 0 && run) ? "point" : "stand"; }
+      else if (r === "R") ps = "write";
+      if (sAge < 1500 && r !== "D") ps = "clear";
+      pose(P, ps, k, ex);
+      /* 呼吸起伏 */
+      P.spine.position.y = .06 + Math.sin(t * 1.6 + r.charCodeAt(0)) * .004;
+    }
+    /* BVM 位置：病人臉上方、A 手中 */
+    gear.bvm.visible = bagOn && run; if (gear.bvm.visible) { const sq = (t % 6) < .7 ? 1 : 0; gear.bvm.position.set(-1.0, .98, 0); gear.ball.scale.set(1.6, 1 - sq * .35, 1 - sq * .2); }
+    gear.board.visible = arrest || cpr;
+    /* 線 */
+    if (gear._lk !== `${pads}${S.iv}${S.monitor}`) { gear._lk = `${pads}${S.iv}${S.monitor}`; while (gear.lines.children.length) gear.lines.remove(gear.lines.children[0]);
+      if (pads) { gear.lines.add(lineBetween(new T.Vector3(.95, 1.0, -1.1), new T.Vector3(-.4, .9, .08), 0xD94A3A)); gear.lines.add(lineBetween(new T.Vector3(.9, 1.0, -1.05), new T.Vector3(-.2, .9, -.1), 0xD94A3A)); }
+      else if (S.monitor) gear.lines.add(lineBetween(new T.Vector3(-1.8, 1.55, .5), new T.Vector3(-.3, .88, .05), 0x333333));
+      if (S.iv === "IV") gear.lines.add(lineBetween(new T.Vector3(-.85, 1.66, .78), new T.Vector3(.0, .78, .3), 0x9CC8F0));
+      if (S.iv === "IO") gear.lines.add(lineBetween(new T.Vector3(-.85, 1.66, .78), new T.Vector3(.48, .76, .15), 0x9CC8F0)); }
+    gear.flash.intensity = sAge < 300 ? 6 * (1 - sAge / 300) : 0;
+    gear.drugPop.visible = dAge < 4000; if (gear.drugPop.visible) { gear.drugPop.position.y = 2.0 + dAge / 4000 * .4; gear.drugPop.material.opacity = 1 - dAge / 4000; }
+    /* 監視器畫面：複製大面板監視器 */
+    const src = document.querySelector("#bMon canvas.moncv"); const gx = monCv.getContext("2d");
+    gx.fillStyle = "#05090C"; gx.fillRect(0, 0, monCv.width, monCv.height);
+    if (src && src.width && S.monitor) { try { gx.drawImage(src, 0, 0, monCv.width, monCv.height); } catch (e) {} }
+    else { gx.fillStyle = "#3A4A55"; gx.font = "28px system-ui"; gx.textAlign = "center"; gx.fillText(S.monitor ? "" : "監視器未接", monCv.width / 2, monCv.height / 2); }
+    monTex.needsUpdate = true;
+    const dg = defTex.cv.getContext("2d"); dg.fillStyle = "#0B1A12"; dg.fillRect(0, 0, 128, 80); dg.fillStyle = sAge < 1500 ? "#FFE066" : "#5BE38B"; dg.font = "bold 22px system-ui"; dg.textAlign = "center";
+    dg.fillText(sAge < 1500 ? "⚡ SHOCK" : S.defib && S.defib.charged ? `充電 ${S.defib.j}J` : `${S.defib ? S.defib.j : 200}J ${S.defib && S.defib.sync ? "SYNC" : ""}`, 64, 48); defTex.t.needsUpdate = true;
+    if (auto && !fp) orb.th += .0025;
+    placeCam(); R.render(scene, cam);
+    raf = requestAnimationFrame(frame);
+  }
+  function kick(){ if (!raf && on && vis) raf = requestAnimationFrame(frame); }
+
+  async function start(host){
+    el = host; el.innerHTML = `<div class="w3bar"><div class="w3seg">${[["all", "全區"], ["side", "床邊"], ["lead", "Leader 視角"], ["head", "床頭"], ["top", "俯視"]].map(([k, n]) => `<button data-wv="${k}" class="${view === k ? "on" : ""}">${n}</button>`).join("")}<button data-wauto class="${auto ? "on" : ""}">↻ 自動旋轉</button></div>
+      <div class="w3seg">${SIMBEDS.map(b => `<button data-wbed="${b}" class="${(LS("sim2-3dbed") || "C5") === b ? "on" : ""}">${b}</button>`).join("")}</div></div>
+      <div class="w3stage"><div class="w3load">載入 3D 急救區中…</div></div><small class="w3tip">拖曳旋轉、滾輪或兩指縮放；隊員只顯示已加入的角色（沒人加入時全部顯示）。</small>`;
+    try { T = await load(); } catch (e) { el.querySelector(".w3load").textContent = "3D 元件載入失敗（需要網路），請改用 2D。"; return; }
+    if (!R) { R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+      scene = new T.Scene(); scene.background = new T.Color(0xEAF0F3); cam = new T.PerspectiveCamera(45, 16 / 9, .05, 80);
+      scene.add(new T.HemisphereLight(0xFFFFFF, 0x9AA8B2, .62));
+      const dl = new T.DirectionalLight(0xFFFFFF, .75); dl.position.set(4, 8, 3); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048); const sc = dl.shadow.camera; sc.left = -8; sc.right = 8; sc.top = 5; sc.bottom = -5; scene.add(dl);
+      [[3.94, -2.2], [5.93, -2.2], [-2, -2.2], [0, 2]].forEach(([x, z]) => { const p = new T.PointLight(0xFFF7E8, .25, 7); p.position.set(x, 2.8, z); scene.add(p); });
+      ward = new T.Group(); scene.add(ward); ward.add(buildRoom());
+      Object.keys(BEDS).forEach(b => ward.add(plainBed(BEDS[b][0], BEDS[b][1], SIMBEDS.includes(b))));
+      ward.userData.others = SIMBEDS.map(b => { const k = new T.Group(); k.position.set(BEDS[b][0], 0, -2.63); k.add(bedMesh()); ward.add(k); return [b, k]; });
+      bindDrag(R.domElement);
+      /* 病人皮膚材質標記，方便改色 */
+    }
+    const stage = el.querySelector(".w3stage"); stage.innerHTML = ""; stage.appendChild(R.domElement);
+    const bed = LS("sim2-3dbed") || "C5"; ward.userData.others.forEach(([b, k]) => k.visible = b !== bed);
+    buildSim(bed); pat.root.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xE6BFA0) { o.material = o.material.clone(); o.material.userData.skin = 1; } });
+    el.onclick = e => { const v = e.target.closest("[data-wv]"), a = e.target.closest("[data-wauto]"), b = e.target.closest("[data-wbed]");
+      if (v) { setView(v.dataset.wv); }
+      if (a) { auto = !auto; a.classList.toggle("on", auto); kick(); }
+      if (b) { LS("sim2-3dbed", b.dataset.wbed); el.querySelectorAll("[data-wbed]").forEach(x => x.classList.toggle("on", x === b)); ward.userData.others.forEach(([n, k]) => k.visible = n !== b.dataset.wbed);
+        buildSim(b.dataset.wbed); pat.root.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xE6BFA0) { o.material = o.material.clone(); o.material.userData.skin = 1; } }); kick(); } };
+    const fit = () => { const w = stage.clientWidth || 800, h = Math.round(Math.min(window.innerHeight * .72, w * .58)); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); kick(); };
+    new ResizeObserver(fit).observe(stage); fit();
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(stage);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
+    on = true; kick();
+  }
+  return {
+    isOn: () => LS("sim2-3d") === "1",
+    set(v){ LS("sim2-3d", v ? "1" : "0"); },
+    mount(host){ if (el === host && on) return; on = false; start(host); },
+    stop(){ on = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+    update(s){ S = s; kick(); }
+  };
+})();
+
 function sceneSVG(S, opt = {}){
   const t = NOW(), arrest = !S.pulse && S.rhythm !== "none", rosc = !!S.roscAt && S.pulse, F = scFeats(S);
   const cold = F.has("frost"), skin = arrest ? (cold ? ["#D4DCE6", "#9FB0C4"] : ["#E3D3CB", "#B9A59B"]) : rosc ? ["#F4CBAA", "#D69C78"] : ["#F2C7A5", "#D49A75"];
@@ -4970,7 +5318,7 @@ function reasonHint(S){
 }
 
 /* ================= 共用小工具 ================= */
-const SIM_VER = "2026.10.28-e";
+const SIM_VER = "2026.11.30-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -5293,11 +5641,14 @@ function board(code){
     <section class="panel" id="bAsk"></section>
     <section class="panel" id="bChat" hidden></section>
     <section class="panel" id="bRec" hidden></section>
-    <section class="panel scenep"><div class="sch"><h3 class="h3">🛏 急救床（即時）</h3><small>做了什麼就會出現在床上；評估過的外觀線索會標在病人身上</small></div><div id="bScene"></div></section>
+    <section class="panel scenep"><div class="sch"><h3 class="h3">🛏 急救床（即時）</h3><small>做了什麼就會出現在床上；評估過的外觀線索會標在病人身上</small><button class="btn ghost w3tog" id="w3tog"></button></div><div id="bScene"></div><div id="bWard" hidden></div></section>
     <details class="panel mapw"><summary>團隊運作圖</summary><div id="bMap"></div></details>
     <div id="bDeb"></div>
     <section class="panel"><h3 class="h3">現場紀錄</h3><ol class="feed" id="bFeed"></ol></section>`;
   $("bPick").addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("aplist")) BUI.apOpen = e.target.open; }, true);
+  const w3apply = () => { const o = WARD.isOn(); $("w3tog").textContent = o ? "切換 2D 平面" : "🧊 切換 3D 急救區"; $("bScene").hidden = o; $("bWard").hidden = !o; if (o) WARD.mount($("bWard")); else { WARD.stop(); $("bScene").dataset.k = ""; } };
+  $("w3tog").onclick = () => { WARD.set(!WARD.isOn()); w3apply(); if (ST.lastS) WARD.update(ST.lastS); };
+  w3apply();
   try { if (typeof QRCode !== "undefined") new QRCode($("qr"), { text: join, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); else $("qr").remove(); } catch (e) {}
   let seen = -1, lastKey = "";
   const paint = S => {
@@ -5311,7 +5662,7 @@ function board(code){
       if (cv) { const tmp = document.createElement("div"); tmp.innerHTML = monitorHTML(S); $("bMon").querySelector(".monlab").outerHTML = tmp.querySelector(".monlab").outerHTML; $("bMon").querySelector(".monv").outerHTML = tmp.querySelector(".monv").outerHTML; }
       else { $("bMon").innerHTML = monitorHTML(S); mountMonitors($("bMon")); }
       $("bMap").innerHTML = mapHTML(S); }
-    { const sk = sceneKey(S); if ($("bScene").dataset.k !== sk) { $("bScene").dataset.k = sk; $("bScene").innerHTML = sceneSVG(S); } }
+    ST.lastS = S; if (WARD.isOn()) WARD.update(S); else { const sk = sceneKey(S); if ($("bScene").dataset.k !== sk) { $("bScene").dataset.k = sk; $("bScene").innerHTML = sceneSVG(S); } }
     $("bInfo").innerHTML = `<div class="kv"><span>電擊</span><b>${S.shocks.filter(s => s.delivered).length} 次</b></div><div class="kv"><span>Epinephrine</span><b>${S.drugs.filter(d => d.k === "epi").length} 次</b></div><div class="kv"><span>呼吸道</span><b>${S.airway.ett ? `ETT ${S.airway.ett.size}／${S.airway.ett.depth} cm` : S.airway.dev ? { bvm: "BVM", opa: "口咽", npa: "鼻咽", sga: "i-gel" }[S.airway.dev] : "—"}</b></div><div class="kv"><span>給氧</span><b>${S.o2 ? `${O2_BY[S.o2.dev][1]} ${S.o2.f} L` : "—"}</b></div><div class="kv"><span>管路</span><b>${S.iv || "—"}</b></div><div class="kv"><span>電擊器</span><b>${S.defib.sync ? "同步" : "非同步"} ${S.defib.j} J${S.defib.charged ? "・已充電" : ""}</b></div>`;
     const qs = S.asks.slice(-4).reverse();
     const askHTML = `<h3 class="h3">Leader 評估與回覆</h3>${qs.length ? `<div class="asks">${qs.map(q => `<div class="askrow ${q.reply ? "done" : ""}"><b>${esc(q.label)}</b><span>${q.reply ? esc(q.reply.x || "（語音回覆）") + (q.reply.voice ? ` <button class="mini" data-voice="${esc(q.reply.voice)}">▶ 播放</button>` : "") : "等待教師回覆…"}</span>${q.reply && q.reply.img ? imgHTML(q.reply.img) : ""}</div>`).join("")}</div>` : `<p class="hint">Leader 在手機按「評估」的項目會出現在這裡。</p>`}
