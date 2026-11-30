@@ -2059,6 +2059,8 @@ details.scenep summary{cursor:pointer;font-weight:800}
 .w3seg button.on{background:#1F3A4D;color:#fff;border-color:#1F3A4D}
 .w3stage{position:relative;border-radius:14px;overflow:hidden;background:#EAF0F3;min-height:280px;touch-action:none}.w3stage canvas{display:block;width:100%}
 .w3load{padding:40px;text-align:center;color:#667}.w3tip{color:#778;display:block;margin-top:6px}
+.solobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #6650C0;background:#F4F1FF}.solobar small{display:block;color:#5B5480;margin-top:2px}
+.btn.solo{background:linear-gradient(135deg,#6650C0,#8E7CC3);color:#fff;margin-top:8px}
 </style>
 </head>
 <body>
@@ -3557,7 +3559,7 @@ const DEMO = {
 async function api(action, b){
   b = Object.assign({}, b || {});
   if (!LIVE()) return DEMO.call(action, JSON.parse(JSON.stringify(b)));
-  const t = ACC && ACC.token && ACC.token(); if (t && !b.token) b.token = t;
+  const t = ACC && ACC.token && ACC.token(); if (t && b.token === undefined) b.token = t;
   b.action = action;
   for (let k = 0; k < 2; k++) {
     try { const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) }); return await r.json(); }
@@ -4487,10 +4489,10 @@ async function aiFb(S){
 /* 主持端（系統自動模式）：Leader 自由輸入的評估，交給 AI 回答；失敗就用預設話 */
 const AIQ = {};
 function aiTick(S){
-  if (!S || S.mode !== "auto" || !ST.seat || ST.seat.role !== "H") return;
+  if (!S || S.mode !== "auto" || !ST.seat || (ST.seat.role !== "H" && !SOLO())) return;
   S.asks.filter(q => q.ai && !q.reply && !AIQ[ST.code + q.id]).forEach(async q => { AIQ[ST.code + q.id] = 1;
     const r = await aiAsk(ST.S, q.label.replace(/^[^：]+：/, q.who ? "" : "$&"), q.who);
-    await act({ type: "reply", id: q.id, x: r.ok ? r.x : "（沒有教師，請自行判斷）", ai: r.ok ? 1 : 0 });
+    await (ST.seat.role === "H" ? act : soloHost)({ type: "reply", id: q.id, x: r.ok ? r.x : "（沒有教師，請自行判斷）", ai: r.ok ? 1 : 0 });
     if (!r.ok) toast("AI 回答失敗：" + r.error, true); });
 }
 
@@ -5318,7 +5320,7 @@ function reasonHint(S){
 }
 
 /* ================= 共用小工具 ================= */
-const SIM_VER = "2026.11.30-a";
+const SIM_VER = "2026.11.30-b";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -5379,7 +5381,7 @@ function startRoom(code, ...fns){
   stopRoom(); ST.histDone = 0; ST.gen = (ST.gen || 0) + 1; ST.busy = null; ST.again = false; ST.code = code; ST.events = []; ST.S = null; ST.meta = null; ST.paintFns = fns;
   /* 演練中每秒同步；等待開始、結束後放慢到 2–3 秒（減少 Apps Script 排隊，演練中的動作就更快） */
   let skip = 0; ST.poll = setInterval(() => { if (document.hidden) return; const S = ST.S, hot = S && S.chat.length && NOW() - S.chat[S.chat.length - 1].t < 30000; if (S && S.status !== "run" && !hot && (skip++ % (LIVE() ? 3 : 2))) return; pull(); }, LIVE() ? 1000 : 600);
-  ST.tick = setInterval(() => { if (!ST.S) return; if (ST.S.status !== "end" || fCase(ST.S)) paintTimers(ST.S); try { fTick(ST.S); recTick(ST.S); aiTick(ST.S); intrTick(ST.S); } catch (e) { console.error(e); } }, 1000);
+  ST.tick = setInterval(() => { if (!ST.S) return; if (ST.S.status !== "end" || fCase(ST.S)) paintTimers(ST.S); try { fTick(ST.S); recTick(ST.S); aiTick(ST.S); intrTick(ST.S); npcTick(ST.S); } catch (e) { console.error(e); } }, 1000);
   return (window.BANKP || Promise.resolve()).then(() => pull());
 }
 const NOW = () => Date.now() + ST.off;
@@ -5575,6 +5577,7 @@ function landing(code, msg){
           <label><input type="radio" name="md" value="auto"><span><b>系統自動推進（沒有教師）</b><small>評估自動回覆；可選標準 VF，或正式教案①②（第 3 輪找病因、報告自動出、處置對了就 ROSC、結束看解題）</small></span></label></div>
         <label class="sw tsw" id="teamW" hidden><input type="checkbox" id="asTeam" checked> <span>隊伍出賽：<b id="teamNm"></b><small>只有正式教案計分；上場的人都要是隊員並用員編登入</small></span></label>
         <button class="btn big shine" id="mk">建立房間</button>
+        <button class="btn big solo" id="mkSolo">🧍 單人練習：我當 Leader，其他角色 NPC</button><small class="hint">一個人也能練指揮：標準 VF 流程，評估自動回覆，NPC 照你的指令做。</small>
         <div class="glinks"><a class="link" href="#rec">演練紀錄 ›</a><a class="link" href="#lb">🏆 排行榜 ›</a><a class="link" href="#team">👥 我的隊伍 ›</a><a class="link" href="#author">✍️ 教案工坊 ›</a></div>
       </section>
     </div>
@@ -5583,6 +5586,7 @@ function landing(code, msg){
   heroWire();
   $("view").onclick = async e => {
     const gt = e.target.closest("[data-goto]"); if (gt) { e.preventDefault(); const t = $(gt.dataset.goto); if (t) { t.scrollIntoView({ behavior: "smooth", block: "start" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); const f = t.querySelector(gt.dataset.goto === "joinP" ? "#jCode" : "#mk"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 450); } return; }
+    if (e.target.closest("#mkSolo")) return soloCreate($("mkSolo"));
     if (e.target.closest("#mk")) { const mode = (document.querySelector("[name=md]:checked") || {}).value;
       const mk = $("mk"), lab = mk.textContent; mk.disabled = true; mk.textContent = "建立中…（伺服器剛睡醒時要等 5–10 秒）"; const r = await api("simCreate", { mode, team: $("asTeam") && !$("teamW").hidden && $("asTeam").checked ? $("teamW").dataset.id : "" }); mk.disabled = false; mk.textContent = lab;
       if (!r || !r.ok) return toast((r && r.error) || "建立失敗", true);
@@ -5708,6 +5712,75 @@ function board(code){
   $("view").onkeydown = e => { if (e.key === "Enter" && e.target.id === "bChatX") { e.preventDefault(); $("view").querySelector("[data-bchat]").click(); return; } if (e.key === "Enter" && e.target.id === "chatX") { e.preventDefault(); const b = $("view").querySelector("[data-chat]"); b && b.click(); } };
   startRoom(code, paint);
 }
+
+/* ================= 單人練習：我當 Leader，其他角色由 NPC 執行 =================
+   建立房間時用這台裝置替 NPC 佔位（壓胸、呼吸道、電擊、給藥、紀錄），NPC 只照 Leader 的指令做：
+   收到 → 複誦 → 執行 → 回報完成。紀錄 NPC 會主動提醒兩分鐘換手與 Epinephrine 間隔。全部規則，不用 AI。 */
+const NPC_ROLES = ["C", "A", "D", "M", "R"];
+const npcGet = c => { try { return JSON.parse(localStorage.getItem("sim2-npc-" + c) || "null"); } catch (e) { return null; } };
+const npcSet = (c, v) => { try { localStorage.setItem("sim2-npc-" + c, JSON.stringify(v)); } catch (e) {} };
+const SOLO = () => !!(ST.code && npcGet(ST.code) && hostGet(ST.code));
+const NPCQ = {};
+async function npcAct(role, a){ const K = npcGet(ST.code); if (!K || !K[role]) return false;
+  const r = await api("simAct", { code: ST.code, key: K[role], a, token: "" }); if (r && r.ok) { await pull(); return true; } return false; }
+async function soloHost(a){ const h = hostGet(ST.code); if (!h) return false; const extra = {};
+  if (a.type === "end" && ST.S) { const fin = derive(ST.meta, ST.events.concat([{ i: 1e9, t: NOW(), w: "H", a: { type: "end" } }])); extra.summary = summarize(fin); extra.log = logRows(fin); }
+  const r = await api("simAct", Object.assign({ code: ST.code, key: h.key, a }, extra)); if (r && r.ok) { await pull(); return true; } toast((r && r.error) || "沒有送出", true); return false; }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* 各指令的執行步驟：[延遲毫秒, 動作] */
+function npcPlan(S, c){
+  const g = c.g, rnd = (a, b) => a + Math.random() * (b - a);
+  if (c.to === "C") return g === "hold" ? [[rnd(600, 1200), { type: "hold" }], [rnd(3500, 5000), () => ({ type: "pcall", p: !!ST.S.pulse })]]
+    : g === "swap" ? [[rnd(1500, 2500), { type: "cpr", swap: 1 }]] : g === "cpr" || g === "resume" ? [[rnd(1200, 2200), { type: "cpr" }]] : [];
+  if (c.to === "A") return g === "o2" ? [[rnd(2500, 4000), { type: "o2", dev: "nrm", f: 15 }]] : g === "bvm" ? [[rnd(2500, 4000), { type: "air", k: "bvm" }]]
+    : g === "suction" ? [[rnd(3000, 5000), { type: "air", k: "suction" }]] : g === "ett" ? [[rnd(15000, 22000), { type: "ett", size: "7.5", depth: 22 }]]
+    : g === "etco2" ? [[rnd(3000, 5000), { type: "air", k: "etco2" }], [rnd(2000, 3000), { type: "confirm" }]] : [];
+  if (c.to === "D") { if (g === "pads") return [[rnd(5000, 7000), { type: "pads" }]];
+    if (g === "call") return [[rnd(1500, 3000), () => ({ type: "call", r: ST.S.rhythm })]];
+    if (g === "charge") return [[rnd(2500, 3500), { type: "charge" }]];
+    if (g === "pace") return [[rnd(5000, 7000), { type: "pace", rate: 70, ma: 60 }]];
+    if (g === "shock") { const p = c.p || { sync: false, j: 200 }, st = [];
+      if (!!S.defib.sync !== !!p.sync) st.push([800, { type: "mode", sync: !!p.sync }]);
+      if (p.j && p.j !== S.defib.j) st.push([700, { type: "energy", j: p.j }]);
+      return st.concat([[rnd(2000, 3000), { type: "charge" }], [rnd(1500, 2200), { type: "clear" }], [rnd(1200, 1800), { type: "shock" }]]); } return []; }
+  if (c.to === "M") { const pre = S.iv ? [] : [[300, { type: "say", x: "還沒有管路，先建立 IV" }], [rnd(8000, 11000), { type: "iv", r: "IV" }]];
+    if (g === "iv") return S.iv ? [] : [[rnd(8000, 11000), { type: "iv", r: "IV" }]];
+    if (g === "line") return pre.concat([[rnd(2500, 4000), { type: "line" }]]);
+    if (DRUG_BY[g]) return pre.concat([[rnd(3500, 5500), { type: "drug", k: g }]]); return []; }
+  if (c.to === "R") return [[rnd(1000, 2000), { type: "remind", k: g === "tepi" ? "epi" : g === "tcyc" ? "swap" : "note" }]];
+  return [];
+}
+function npcTick(S){
+  if (!S || !SOLO() || S.status !== "run") return;
+  const K = npcGet(ST.code);
+  S.cmds.filter(c => K[c.to] && !c.done && !NPCQ[ST.code + c.id]).forEach(async c => { NPCQ[ST.code + c.id] = 1;
+    await wait(700 + Math.random() * 900);
+    await npcAct(c.to, { type: "ack", id: c.id }); await npcAct(c.to, { type: "say", x: `收到，${c.x}` });
+    for (const [ms, a] of npcPlan(ST.S, c)) { await wait(ms); if (!ST.S || ST.S.status !== "run") return; await npcAct(c.to, typeof a === "function" ? a() : a); }
+    const cur = ST.S && ST.S.cmds.find(x => x.id === c.id); if (cur && !cur.done) await npcAct(c.to, { type: "done", id: c.id }); });
+  /* 紀錄 NPC 主動提醒 */
+  const t = NOW(), once = (k, fn) => { if (NPCQ[ST.code + k]) return; NPCQ[ST.code + k] = 1; fn(); };
+  if (K.R && S.cpr && S.cprSince && t - S.cprSince > 120000) once("sw" + S.cprSince, () => npcAct("R", { type: "remind", k: "swap" }));
+  if (K.R && S.epiLast && !S.pulse && t - S.epiLast > 240000) once("ep" + S.epiLast, () => npcAct("R", { type: "remind", k: "epi" }));
+}
+async function soloCreate(btn){
+  const name = (() => { try { return localStorage.getItem("sim2-name") || ""; } catch (e) { return ""; } })() || "我";
+  const lab = btn.textContent; btn.disabled = true; btn.textContent = "準備 NPC 隊友中…";
+  try {
+    const r = await api("simCreate", { mode: "auto" }); if (!r || !r.ok) throw new Error((r && r.error) || "建立失敗");
+    hostSet(r.code, { key: r.hostKey, pin: r.pin }); const K = {};
+    for (const k of NPC_ROLES) { const j = await api("simJoin", { code: r.code, role: k, name: "NPC " + ROLES[k][0], token: "", force: true }); if (!j || !j.ok) throw new Error((j && j.error) || "NPC 加入失敗"); K[k] = j.key; }
+    npcSet(r.code, K);
+    const me = await api("simJoin", { code: r.code, role: "L", name, force: true }); if (!me || !me.ok) throw new Error((me && me.error) || "加入失敗");
+    seatSet(r.code, { role: "L", key: me.key, name: me.name }); go("p-" + r.code);
+  } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = lab; }
+}
+function soloBarHTML(S){
+  if (!SOLO() || !ST.seat || ST.seat.role !== "L") return "";
+  return `<section class="panel solobar"><div><b>🧍 單人練習</b><small>你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。紀錄 NPC 會提醒換手與 Epi 間隔。</small></div>
+    ${S.status === "wait" ? `<button class="btn big shine" data-solo="start">▶ 開始演練</button>` : S.status === "run" ? `<button class="btn ghost" data-solo="end">結束演練</button>` : `<a class="btn" href="#b-${esc(ST.code)}" target="_blank" rel="noopener">📺 看大面板與講評</a>`}</section>`;
+}
+
 async function hostAct(a){
   const S = ST.S; const extra = {};
   if (a.type === "end" && S) { const fin = derive(ST.meta, ST.events.concat([{ i: 1e9, t: NOW(), w: ST.seat.role === "H" ? "H" : "T", a: { type: "end" } }])); extra.summary = summarize(fin); extra.log = logRows(fin);
@@ -5736,7 +5809,8 @@ function player(code){
       ${role !== "T" && !more.length ? `<button class="mini" id="addRole">＋兼任</button>` : ""}
       ${role !== "T" && more.length ? `<div class="rsw">${[{ role }, ...more].map(s => `<button class="${s.role === role ? "on" : ""}" data-sw="${s.role}" style="--rc:${ROLES[s.role][2]}">${ROLES[s.role][0]}</button>`).join("")}<button class="add" id="addRole">＋兼任</button></div>` : ""}
       ${role !== "T" ? `<div class="rsadd" id="rsAdd" hidden><small>人少時一個人可以兼兩、三個角色，上面切換畫面：</small><div class="chips">${ROLE_ORDER.filter(k => k !== role && !more.some(s => s.role === k)).map(k => `<button data-add="${k}" style="--rc:${ROLES[k][2]}">${ROLES[k][0]}</button>`).join("")}</div></div>` : ""}</section>
-    ${chatStripHTML()}<div id="pBody" style="--rc:${info[2]}"></div>${chatDockHTML()}`;
+    <div id="soloBar"></div>${chatStripHTML()}<div id="pBody" style="--rc:${info[2]}"></div>${chatDockHTML()}`;
+  $("soloBar").onclick = async e => { const b = e.target.closest("[data-solo]"); if (!b) return; b.disabled = true; await soloHost({ type: b.dataset.solo === "start" ? "start" : "end" }); b.disabled = false; };
   CD.seen = -1; CD.open = false; chatWire();
   $("swRole").onclick = () => { if (!confirm("離開「" + info[0] + "」，換一個角色？")) return; seatSet(code, null); go("j-" + code); };
   /* 兼任：切換畫面＝換用那個角色的身分送出 */
@@ -5810,7 +5884,7 @@ function player(code){
     if (ST.S && ST.S.status !== "run" && role !== "T" && e.target.closest("[data-a]")) return toast(ST.S.status === "wait" ? "還沒開始，等主持人按「開始演練」" : "演練已結束", true);
     await P.click(e, ST.S, ui, () => { ui.lastKey = ""; paint(ST.S); });
   };
-  startRoom(code, paint);
+  startRoom(code, S => { const h = soloBarHTML(S); if ($("soloBar") && $("soloBar")._h !== h) { $("soloBar").innerHTML = h; $("soloBar")._h = h; } }, paint);
 }
 /* 輪流壓胸：每支手機都有「我接手壓胸」，兩分鐘到會閃 */
 function compBar(S, role){
