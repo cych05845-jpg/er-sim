@@ -5328,7 +5328,7 @@ function reasonHint(S){
 }
 
 /* ================= 共用小工具 ================= */
-const SIM_VER = "2026.11.30-c";
+const SIM_VER = "2026.11.30-d";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -5793,18 +5793,6 @@ function soloBarHTML(S){
 /* ================= 演練後 AI 教練：每個人針對「這一場」跟 AI 對話 =================
    AI 先主動整理：這場我（這個角色）卡在哪、下次怎麼做、這個疾病的照護重點；之後可以自己追問。
    只送角色代號與紀錄，不送姓名、員編；AI 不評分、不排名；內容是草稿，臨床以單位規範與教師為準。 */
-const COACH_SYS = `你是急診護理擬真教學的「演練後教練」，對象是急診護理師與 PGY。根據提供的這一場團隊急救擬真紀錄（虛擬病人），只針對「我的角色」回饋。
-規則：
-1. 繁體中文、台灣醫院用語，口吻溫和具體，像資深學姊帶學妹，不說教。
-2. 只能根據紀錄裡的時間點與事件，不可編造沒發生的事；紀錄沒有的就說「紀錄裡看不到」。
-3. 不評分、不排名、不跟其他人比較。
-4. 用藥寫法依本院習慣：Calcium gluconate 用原液 10 mL；過敏性休克先 Vena＋Oradexon，再給 Bosmin；血栓溶解用 Alteplase（不用 Tenecteplase）；止吐不用 Zofran；低血糖用 D50W；有機磷中毒 PAM 依指引 IV drip。劑量不確定時寫「依醫囑與單位規範」。
-5. 回答精簡：條列為主，每點一兩句，總長約 250–400 字。`;
-const COACH_FIRST = `請用下面四段回覆（每段用【】標題）：
-【這場的亮點】1–2 點，要有時間點。
-【可以更好的地方】2–3 點：發生什麼、為什麼重要（對病人的影響）。
-【下次可以這樣做】對應上面，具體到「什麼時候、說什麼、做什麼」。
-【這個疾病的照護重點】這個病例的病因／疾病，急診護理要注意的評估、處置、監測、交班重點 3–5 點。`;
 const CQ = ["我哪裡最需要加強？", "這個疾病怎麼照護？", "下次同樣狀況，前 2 分鐘該做什麼？", "這場的用藥重點？", "怎麼跟 Leader 閉環溝通比較好？"];
 const coachK = (c, r) => "sim2-coach-" + c + "-" + r;
 const coachGet = (c, r) => { try { return JSON.parse(sessionStorage.getItem(coachK(c, r)) || "null") || { msgs: [] }; } catch (e) { return { msgs: [] }; } };
@@ -5821,11 +5809,10 @@ async function coachAsk(role, q, first){
   const c = ST.code, st = coachGet(c, role); if (COB[c + role]) return; COB[c + role] = 1;
   if (!first) st.msgs.push({ r: "me", x: q }); coachPut(c, role, st); coachPaint(true);
   const hist = st.msgs.slice(-6).map(m => `${m.r === "me" ? "學員" : "教練"}：${m.x}`).join("\n");
-  const user = `${coachCtx(ST.S, role)}\n\n【之前的對話】\n${hist || "（無）"}\n\n【學員現在要的】\n${first ? COACH_FIRST : q}`;
-  let r = await api("aiDraft", { kind: "coach", sys: COACH_SYS, user });
-  if (!r || !r.ok) r = await api("aiDraft", { kind: "report", sys: COACH_SYS, user });
+  /* 提示詞放在後端（Code.gs simCoach）；這裡只送去掉姓名的紀錄與問題 */
+  const r = await api("simAI", { code: c, key: ST.seat.key, kind: "coach", ctx: coachCtx(ST.S, role), hist: noNames(ST.S, hist), q: noNames(ST.S, q), first: first ? 1 : 0 });
   COB[c + role] = 0; const st2 = coachGet(c, role);
-  if (r && r.ok && r.text) st2.msgs.push({ r: "ai", x: String(r.text).slice(0, 3000) }); else { toast((r && r.error) || "AI 沒有回應，稍後再試", true); if (!first) st2.msgs.pop(); }
+  const ax = r && r.ok && (r.x || r.text); if (ax) st2.msgs.push({ r: "ai", x: String(ax).slice(0, 3000) }); else { toast((r && r.error) || "AI 沒有回應，稍後再試", true); if (!first) st2.msgs.pop(); }
   coachPut(c, role, st2); coachPaint(true);
 }
 const mdl = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/【(.+?)】/g, "<h4>$1</h4>").replace(/^\s*[-•・]\s?/gm, "• ").replace(/\n/g, "<br>").replace(/<\/h4><br>/g, "</h4>");
