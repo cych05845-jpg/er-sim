@@ -2058,6 +2058,10 @@ details.scenep summary{cursor:pointer;font-weight:800}
 .w3seg{display:flex;gap:4px;flex-wrap:wrap}.w3seg button{border:1px solid #CBD5DC;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;color:#334}
 .w3seg button.on{background:#1F3A4D;color:#fff;border-color:#1F3A4D}
 .w3stage{position:relative;border-radius:14px;overflow:hidden;background:#EAF0F3;min-height:280px;touch-action:none}.w3stage canvas{display:block;width:100%}
+#view:has(> #pBody){grid-template-columns:minmax(0,1fr)}#view:has(> #pBody)>*{min-width:0}
+.w3stage.mini{min-height:180px;touch-action:pan-y}.panel.solow{padding:0;overflow:hidden;position:sticky;z-index:14;border:2px solid #6650C0;background:#EAF0F3}.solow .w3stage{border-radius:0}.nwbt{position:absolute;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.nwbt button{font:inherit;font-size:14px;font-weight:700;min-height:38px;min-width:38px;padding:4px 9px;border-radius:99px;border:1px solid #C9D3DA;background:rgba(255,255,255,.92);color:#1D2B36;cursor:pointer}
+.nlog{list-style:none;margin:0;padding:7px 10px 8px;display:grid;gap:4px;font-size:15px;line-height:1.45;background:#14202B;color:#fff}.nlog li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.nlog li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nlog li.hint{display:block;color:#C9D6DF}.nlog b{background:var(--rc);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;line-height:1.65}
+.solow.flat .nwbt{position:static;padding:8px 10px;justify-content:flex-start}body.solo1 #tStrip,body.solo1 #chatDock,body.solo1 .chatdock{display:none!important}@media (max-width:900px){body.typing .solow #nWard,body.typing .solow .nwbt{display:none}}
 .w3load{padding:40px;text-align:center;color:#667}.w3tip{color:#778;display:block;margin-top:6px}
 .solobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #6650C0;background:#F4F1FF}.solobar small{display:block;color:#5B5480;margin-top:2px}
 .btn.solo{background:linear-gradient(135deg,#6650C0,#8E7CC3);color:#fff;margin-top:8px}
@@ -3021,7 +3025,7 @@ const WARD = (() => {
   const cyl = (rt, rb, h, c, o, seg = 14) => new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg), M(c, o));
   const sph = (r, c, o) => new T.Mesh(new T.SphereGeometry(r, 18, 14), M(c, o));
   const label = (txt, col, sc = 1) => { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 72; const g = cv.getContext("2d");
-    g.font = "bold 34px system-ui,'Noto Sans TC',sans-serif"; const w = Math.min(244, g.measureText(txt).width + 44);
+    let fs = 34; g.font = `bold ${fs}px system-ui,'Noto Sans TC',sans-serif`; while (fs > 17 && g.measureText(txt).width > 214) { fs -= 2; g.font = `bold ${fs}px system-ui,'Noto Sans TC',sans-serif`; } const w = Math.min(250, g.measureText(txt).width + 36);
     g.fillStyle = "rgba(255,255,255,.94)"; g.strokeStyle = col; g.lineWidth = 5; const x = (256 - w) / 2;
     g.beginPath(); g.moveTo(x + 18, 6); g.arcTo(x + w, 6, x + w, 66, 18); g.arcTo(x + w, 66, x, 66, 18); g.arcTo(x, 66, x, 6, 18); g.arcTo(x, 6, x + w, 6, 18); g.fill(); g.stroke();
     g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 128, 38);
@@ -3072,8 +3076,28 @@ const WARD = (() => {
     clear: { sp: -.05, hd: .1, lsx: -.1, lsz: .55, lex: -1.9, rsx: -.1, rsz: -.55, rex: -1.9, hy: 0, kn: 0, hip: 0 },
     point: { sp: .02, hd: 0, lsx: -.2, lsz: .25, lex: -1.6, rsx: -1.45, rsz: -.08, rex: -.1, hy: 0, kn: 0, hip: 0 },
     write: { sp: .12, hd: -.45, lsx: -.75, lsz: -.25, lex: -1.15, rsx: -.6, rsz: .2, rex: -1.3, hy: 0, kn: 0, hip: 0 },
-    push: { sp: .15, hd: -.2, lsx: -1.1, lsz: -.1, lex: -.7, rsx: -.6, rsz: .1, rex: -1.2, hy: 0, kn: 0, hip: 0 }
+    push: { sp: .15, hd: -.2, lsx: -1.1, lsz: -.1, lex: -.7, rsx: -.6, rsz: .1, rex: -1.2, hy: 0, kn: 0, hip: 0 },
+    ett: { sp: .66, hd: -.1, lsx: -1.35, lsz: -.12, lex: -.75, rsx: -1.2, rsz: .16, rex: -1.0, hy: -.03, kn: .1, hip: -.1 },
+    iv: { sp: .74, hd: -.1, lsx: -1.1, lsz: -.2, lex: -.45, rsx: -1.15, rsz: .2, rex: -.6, hy: -.09, kn: .5, hip: -.32 },
+    draw: { sp: .02, hd: -.35, lsx: -1.05, lsz: -.3, lex: -1.35, rsx: -1.05, rsz: .3, rex: -1.35, hy: 0, kn: 0, hip: 0 },
+    give: { sp: .3, hd: -.25, lsx: -1.3, lsz: -.1, lex: -.5, rsx: -1.2, rsz: .1, rex: -.75, hy: 0, kn: 0, hip: 0 },
+    stick: { sp: .5, hd: -.2, lsx: -1.4, lsz: -.05, lex: -.3, rsx: -1.4, rsz: .05, rex: -.3, hy: 0, kn: .05, hip: -.05 },
+    steth: { sp: .52, hd: -.2, lsx: -.4, lsz: .3, lex: -2.2, rsx: -1.35, rsz: .1, rex: -.35, hy: 0, kn: .05, hip: -.05 },
+    raise: { sp: 0, hd: 0, lsx: -.5, lsz: -.2, lex: -1.2, rsx: -2.7, rsz: -.12, rex: -.15, hy: 0, kn: 0, hip: 0 }
   };
+  /* 做事時走到的位置（床邊座標，同 POS） */
+  const SPOT = { iv: [.36, .74, Math.PI], line: [-.62, 1.12, Math.PI], give: [-.5, 1.0, Math.PI], pads: [-.2, -.72, 0], confirm: [-.62, -.78, 0], etco2: [-1.3, -.12, Math.PI / 2], suction: [-1.3, 0, Math.PI / 2], ett: [-1.32, 0, Math.PI / 2] };
+  /* 頭上的對話泡泡與進度條：同一張畫布重畫 */
+  function bubble(col){ const cv = document.createElement("canvas"); cv.width = 512; cv.height = 176; const tx = new T.CanvasTexture(cv); const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.scale.set(1.5, .516, 1); sp.renderOrder = 12; sp.visible = false; sp.userData = { cv, tx, col, k: "" }; return sp; }
+  function bubDraw(sp, txt, p){ const u = sp.userData, k = txt + "|" + (p === null ? "" : Math.round(p * 25)); if (u.k === k) return; u.k = k; const g = u.cv.getContext("2d"), W = 512, H = 176; g.clearRect(0, 0, W, H);
+    g.font = "bold 36px system-ui,'Noto Sans TC','Microsoft JhengHei',sans-serif"; const L = []; let c = ""; for (const ch of txt) { if (g.measureText(c + ch).width > 440) { L.push(c); c = ch; if (L.length === 2) break; } else c += ch; } if (L.length < 2 && c) L.push(c);
+    const w = Math.min(500, Math.max(...L.map(x => g.measureText(x).width)) + 48), h = L.length * 46 + (p === null ? 22 : 44), x = (W - w) / 2, y = H - h - 20;
+    g.fillStyle = "rgba(255,255,255,.96)"; g.strokeStyle = u.col; g.lineWidth = 6; g.beginPath(); const rr = 20; g.moveTo(x + rr, y); g.arcTo(x + w, y, x + w, y + h, rr); g.arcTo(x + w, y + h, x, y + h, rr); g.lineTo(W / 2 + 14, y + h); g.lineTo(W / 2, y + h + 16); g.lineTo(W / 2 - 14, y + h); g.arcTo(x, y + h, x, y, rr); g.arcTo(x, y, x + w, y, rr); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#14202B"; g.textAlign = "center"; g.textBaseline = "middle"; L.forEach((t, i) => g.fillText(t, W / 2, y + 34 + i * 46));
+    if (p !== null) { g.fillStyle = "#DDE5EA"; g.fillRect(x + 22, y + h - 26, w - 44, 12); g.fillStyle = u.col; g.fillRect(x + 22, y + h - 26, (w - 44) * Math.min(1, p), 12); }
+    u.tx.needsUpdate = true; }
+  let evN = -1; const POPS = [];
+  function pop(txt, col, x, y, z){ const sp = label(txt, col, 1.15); if (mini) { sp.material.sizeAttenuation = false; sp.scale.set(.46, .129, 1); } else sp.scale.set(1.25, .35, 1); y += POPS.length * .26; sp.position.set(x, y, z); sim.add(sp); POPS.push({ sp, t: performance.now(), y }); }
   function pose(P, name, k, extra){
     const p = Object.assign({}, POSE[name] || POSE.stand, extra || {}), c = P.cur;
     for (const n in p) c[n] = c[n] === undefined ? p[n] : c[n] + (p[n] - c[n]) * k;
@@ -3128,6 +3152,7 @@ const WARD = (() => {
     g.add(box(.95, .4, .05, 0xB9C4CB, 0, .82, 1.03)); g.add(box(.95, .5, .05, 0xB9C4CB, 0, .86, -1.03));
     return g;
   }
+  const WLB = [];
   function buildRoom(){
     const g = new T.Group();
     const fl = mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({ map: floorTex(), roughness: .9 }), 0, 0, 0, false); fl.rotation.x = -Math.PI / 2; g.add(fl);
@@ -3148,7 +3173,7 @@ const WARD = (() => {
     g.add(box(1.37, 1, 1.13, 0xF2D35B, 6.33, .5, 3.1)); g.add(box(.45, 1.1, .5, 0x4A5A8A, -2.35, .55, 2.15));
     const c10 = new T.Group(); c10.position.set(-3.5, 0, 2.0); c10.rotation.y = Math.PI; c10.add(bedMesh()); g.add(c10);
     const c2 = new T.Group(); c2.position.set(4.27, 0, 2.65); c2.rotation.y = Math.PI; c2.add(bedMesh()); g.add(c2);
-    const lb = (t, x, z, c = "#2C4A5A") => { const s = label(t, c, .9); s.position.set(x, 1.55, z); g.add(s); };
+    const lb = (t, x, z, c = "#2C4A5A") => { const s = label(t, c, .9); s.position.set(x, 1.55, z); g.add(s); WLB.push(s); };
     lb("C10", -3.5, 2.0); lb("C2", 4.27, 2.65); lb("C1", 6.33, 3.1); lb("急救車", 2.34, -2.75, "#C2410C");
     lb("往檢傷", W / 2 - .3, 1.2, "#1F7A5A"); lb("C9 旁門", (n1 + n2) / 2, -D / 2 + .4, "#1F7A5A"); lb("藥局側", -W / 2 + .4, -1, "#1F7A5A");
     return g;
@@ -3203,14 +3228,22 @@ const WARD = (() => {
       const [px, pz, a] = POS[k]; P.root.position.set(px, 0, pz); P.root.rotation.y = a; P.k = k;
       const lb = label(ROLES[k][0], ROLES[k][2], .95); lb.position.y = 2.0; P.root.add(lb);
       if (k === "R") { const cb = box(.22, .3, .015, 0x8B5E3C, 0, -.02, .05); const pp = box(.18, .24, .004, 0xFFFFFF, 0, 0, .01); cb.add(pp); cb.rotation.x = -1.1; P.armL.hand.add(cb); }
-      if (k === "M") { const sy = cyl(.012, .012, .12, 0xFFFFFF); sy.rotation.x = Math.PI / 2; sy.position.z = .05; P.armR.hand.add(sy); }
+      if (k === "M") { const sy = new T.Group(), b = cyl(.021, .021, .13, 0xF4FAFF, { transparent: true, opacity: .85 }), q = cyl(.017, .017, .07, 0xE58A3C), n = cyl(.004, .004, .06, 0x99A6AE), pl = cyl(.012, .012, .08, 0xFFFFFF); q.position.y = -.025; n.position.y = -.09; pl.position.y = .09; sy.add(b, q, n, pl); sy.rotation.x = Math.PI / 2; sy.position.z = .06; P.armR.hand.add(sy); P.syr = sy;
+        const vi = cyl(.018, .018, .05, 0xB9E4F2, { transparent: true, opacity: .9 }); vi.position.set(0, -.04, .04); P.armL.hand.add(vi); P.vial = vi; }
+      if (k === "A") { const sc = new T.Group(), hd = cyl(.017, .017, .13, 0x3C4650, { metalness: .6, roughness: .35 }), bl = box(.02, .1, .025, 0xDCE4E8, 0, -.1, .045, { metalness: .7, roughness: .3 }); bl.rotation.x = -.9; const li = sph(.012, 0xFFF3B0, { emissive: 0xFFE27A }); li.position.set(0, -.14, .085); sc.add(hd, bl, li); sc.position.z = .05; P.armL.hand.add(sc); P.scope = sc;
+        const tb = new T.Mesh(new T.TorusGeometry(.17, .0085, 8, 22, Math.PI * .55), M(0xBFE6F5, { transparent: true, opacity: .95 })); tb.position.set(0, -.04, .1); tb.rotation.y = Math.PI / 2; P.armR.hand.add(tb); P.tube = tb;
+        const su = cyl(.006, .006, .3, 0xE8C34A); su.position.set(0, -.14, .05); P.armR.hand.add(su); P.suct = su;
+        const st = new T.Mesh(new T.TorusGeometry(.09, .007, 8, 24), M(0x22303C)); st.position.set(0, .5, .06); st.rotation.x = 1.2; P.spine.add(st); P.stet = st; const sd = cyl(.022, .022, .014, 0xC9D3D8, { metalness: .6 }); sd.position.set(0, -.05, .03); P.armR.hand.add(sd); P.disc = sd; }
+      if (k === "D") { P.pad = new T.Group(); [P.armL, P.armR].forEach(a => { const q = box(.1, .13, .01, 0xF1F1F1, 0, -.04, .05); q.add(box(.08, .11, .004, 0xD94A3A, 0, 0, .006)); a.hand.add(q); P.pads = (P.pads || []).concat(q); }); }
+      P.bub = bubble(ROLES[k][2]); P.lb = lb; P.bub.position.y = 2.42; if (mini) { lb.material.sizeAttenuation = false; lb.scale.set(.32, .09, 1); P.bub.material.sizeAttenuation = false; P.bub.scale.set(.56, .1925, 1); } P.root.add(P.bub); P.say = null; P.home = [px, pz, a];
       sim.add(P.root); people[k] = P; pose(P, "stand", 1); });
-    const bl = label(bed + " 擬真床", "#C8102E", .9); bl.position.set(-1.9, 2.6, 0); sim.add(bl);
+    evN = -1; POPS.length = 0; WLB.forEach(x => x.visible = !mini);
+    const bl = label(bed + " 擬真床", "#C8102E", .9); bl.visible = !mini; bl.position.set(-1.9, 2.6, 0); sim.add(bl);
     setView(view, true);
   }
 
   /* ---------- 相機 ---------- */
-  const simW = (lx, ly, lz) => { const v = new T.Vector3(lx, ly, lz); sim.localToWorld(v); return v; };
+  const simW = (lx, ly, lz) => { const v = new T.Vector3(lx, ly, lz); sim.updateWorldMatrix(true, false); sim.localToWorld(v); return v; };
   function setView(v, quiet){
     view = v; LS("sim2-3dview", v); fp = v === "lead"; const c = simW(0, .9, 0);
     if (v === "all") orb = { th: .55, ph: .95, r: 11, tx: 0, ty: .5, tz: 0 };
@@ -3220,14 +3253,29 @@ const WARD = (() => {
     if (el) el.querySelectorAll("[data-wv]").forEach(b => b.classList.toggle("on", b.dataset.wv === v));
     if (!quiet) kick();
   }
+  /* 誰在做事，鏡頭就靠過去；兩個人同時做就輪流看。座標是床邊座標 */
+  const CAMS = { all: [2.75, 2.35, .1, -.4, 1.0, .05], ett: [.5, 2.5, -.75, -1.15, 1.12, 0], head: [.7, 2.35, -.95, -1.1, 1.15, 0], confirm: [1.15, 2.25, .15, -.6, 1.12, -.45], iv: [1.75, 1.95, 2.15, .3, 1.0, .45], med: [.05, 2.05, -1.95, -.5, 1.18, .95], pads: [1.45, 2.15, 1.45, -.15, 1.0, -.25], def: [1.55, 2.05, 1.75, .25, 1.1, -.6], cpr: [1.5, 2.1, -1.35, -.2, 1.05, .3] };
+  const CK3 = { ett: "ett", suction: "ett", bvm: "head", o2: "head", etco2: "head", confirm: "confirm", iv: "iv", line: "med", draw: "med", pads: "pads", call: "def", set: "def", charge: "def", clear: "def", pace: "def", hold: "cpr", cpr: "cpr" };
+  const FOC = { ett: "A", head: "A", confirm: "A", iv: "M", med: "M", pads: "D", def: "D", cpr: "C" };
+  let dc = null, dk = "all", dkT = 0;
+  function direct(){
+    const now = NOW(), t = performance.now(), L = []; if (S && S.status === "run") ["A", "M", "D", "C"].forEach(r => { const d = curDoing(S, r, now); if (d && CK3[d.g]) L.push(CK3[d.g]); });
+    const ld = S && S.drugs.slice(-1)[0], sh = S && S.shocks.slice(-1)[0]; if (ld && now - ld.t < 3800) L.unshift("med"); if (sh && now - sh.t < 3000) L.unshift("def");
+    if (!L.length) { if (dk !== "all" && t - dkT > 1800) { dk = "all"; dkT = t; } }
+    else if (!L.includes(dk) && t - dkT > 900 || t - dkT > 3800) { const i = L.indexOf(dk), n = L[(i + 1) % L.length]; if (n !== dk) dk = n; dkT = t; }
+    const g = CAMS[dk]; if (!dc) dc = g.slice(); for (let i = 0; i < 6; i++) dc[i] += (g[i] - dc[i]) * .055;
+    if (cam.fov !== 50) { cam.fov = 50; cam.updateProjectionMatrix(); }
+    cam.position.copy(simW(dc[0], dc[1], dc[2])); cam.lookAt(simW(dc[3], dc[4], dc[5]));
+  }
   function placeCam(){
+    if (view === "auto" && sim) return direct();
     if (fp && sim) { const e = simW(POS.L[0] - .05, 1.6, POS.L[1]), t = simW(-.25, .85, 0); cam.position.copy(e); cam.lookAt(t); cam.fov = 62; cam.updateProjectionMatrix(); return; }
     if (cam.fov !== 45) { cam.fov = 45; cam.updateProjectionMatrix(); }
     const o = orb; cam.position.set(o.tx + o.r * Math.sin(o.ph) * Math.sin(o.th), o.ty + o.r * Math.cos(o.ph), o.tz + o.r * Math.sin(o.ph) * Math.cos(o.th)); cam.lookAt(o.tx, o.ty, o.tz);
   }
   function bindDrag(cv){
     const pts = new Map(); let pinch = 0;
-    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (fp) { fp = false; view = "free"; el.querySelectorAll("[data-wv]").forEach(b => b.classList.remove("on")); } });
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (view === "auto") { const p = cam.position, c = simW(-.2, .9, 0), d = p.clone().sub(c); orb = { r: d.length(), ph: Math.acos(d.y / d.length()), th: Math.atan2(d.x, d.z), tx: c.x, ty: c.y, tz: c.z }; view = "free"; } if (fp) { fp = false; view = "free"; el.querySelectorAll("[data-wv]").forEach(b => b.classList.remove("on")); } });
     cv.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size === 1) { orb.th -= dx * .006; orb.ph = Math.min(1.5, Math.max(.08, orb.ph - dy * .005)); }
       else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orb.r = Math.min(16, Math.max(1.6, orb.r * pinch / d)); pinch = d; }
@@ -3245,7 +3293,8 @@ const WARD = (() => {
     const now = NOW(), t = performance.now() / 1000, arrest = !S.pulse && S.rhythm !== "none", rosc = !!S.roscAt && S.pulse, run = S.status === "run";
     const pads = S.monitor && S.ev.some(e => e.g === "pads" && /貼片/.test(e.x)), dev = S.airway.dev, ett = !!S.airway.ett;
     const shock = S.shocks.filter(x => x.delivered).slice(-1)[0], sAge = shock ? now - shock.t : 1e9, lastD = S.drugs.slice(-1)[0], dAge = lastD ? now - lastD.t : 1e9;
-    const cpr = !!S.cpr && run;
+    const dD = run ? curDoing(S, "D", now) : null, clr = run && ((dD && dD.g === "clear") || !!(S.defib && S.defib.charged && S.defib.clearAt && now - S.defib.clearAt < 6000) || sAge < 1100);
+    const cpr = !!S.cpr && run && !clr;
     /* 病人外觀 */
     const sk = arrest ? 0xC2A89C : rosc ? 0xEDBE9C : 0xE6BFA0; pat.root.traverse(o => { if (o.isMesh && o.material && o.material.userData.skin) o.material.color.setHex(sk); });
     const ph = (t * 110 / 60) % 1, comp = cpr ? Math.max(0, Math.sin(ph * Math.PI * 2)) : 0;
@@ -3259,7 +3308,7 @@ const WARD = (() => {
     /* 隊員動作 */
     const seated = ROLE_ORDER.filter(k => S.seats && S.seats[k]), showAll = !seated.length;
     const k = .14;
-    for (const r of ROLE_ORDER) { const P = people[r]; P.root.visible = (showAll || seated.includes(r)) && !(fp && r === "L"); if (!P.root.visible) continue;
+    for (const r of ROLE_ORDER) { const P = people[r]; P.root.visible = (showAll || seated.includes(r)) && !((fp || view === "auto") && r === "L"); if (!P.root.visible) continue;
       let ps = "stand", ex = null;
       if (r === "C") { if (cpr) { ps = "cpr"; ex = { sp: .62 + comp * .1, hy: -.02 - comp * .05 }; } else if (arrest && run) ps = "hands"; }
       else if (r === "A") { if (bagOn && run) { ps = "bvm"; const sq = ((t % (ett ? 6 : 6)) < .7) ? 1 : 0; ex = { lex: -.55 - sq * .35, rex: -.55 - sq * .35 }; } }
@@ -3268,12 +3317,29 @@ const WARD = (() => {
       else if (r === "L") { ps = (Math.floor(t / 7) % 3 === 0 && run) ? "point" : "stand"; }
       else if (r === "R") ps = "write";
       if (sAge < 1500 && r !== "D") ps = "clear";
+      /* NPC（或同步過來）正在做的事：姿勢、位置、手上的東西 */
+      const dg = run ? curDoing(S, r, now) : null, gk = dg && dg.g; let spot = null;
+      if (gk && !(sAge < 1500)) { const sw = Math.sin(t * 5);
+        if (r === "A") { if (gk === "ett") { const q = dg.p; ps = "ett"; ex = q < .45 ? { lsx: -1.35 + sw * .04, sp: .66 + q * .12 } : { sp: .72, rsx: -1.2 - (q - .45) * .5, rex: -1.0 + (q - .45) * 1.2 }; spot = SPOT.ett; }
+          else if (gk === "suction") { ps = "ett"; ex = { sp: .55, rex: -.85 + sw * .22 }; spot = SPOT.suction; } else if (gk === "confirm") { ps = "steth"; ex = { rsz: .1 + Math.sin(t * 1.6) * .28 }; spot = SPOT.confirm; } else if (gk === "etco2" || gk === "o2" || gk === "bvm") { ps = "hands"; ex = { sp: .42 }; spot = SPOT.etco2; } }
+        else if (r === "M") { if (gk === "iv") { ps = "iv"; ex = { rex: -.6 + sw * .1 }; spot = SPOT.iv; } else if (gk === "draw") { ps = "draw"; ex = { rex: -1.35 + dg.p * .3 + sw * .05 }; } else if (gk === "line") { ps = "raise"; spot = SPOT.line; } }
+        else if (r === "D") { if (gk === "pads") { ps = "stick"; ex = { rsz: .05 + sw * .12 }; spot = SPOT.pads; } else if (gk === "clear") ps = "clear"; else if (gk === "call") ps = "point"; else ps = "hands"; }
+        else if (r === "C" && gk === "hold") { ps = "hands"; ex = { sp: .5, rsx: -1.25, rex: -.35 }; }
+        else if (r === "R") ps = "raise"; }
+      if (r === "M" && !gk && dAge < 5000) { ps = "give"; ex = { rex: -.75 - Math.min(1, dAge / 2500) * .35 }; spot = SPOT.give; }
+      if (clr && r !== "D") { ps = "clear"; ex = null; const h = P.home; spot = r === "C" ? [h[0], h[1] + .42, h[2]] : r === "A" ? [h[0] - .28, h[1], h[2]] : r === "M" ? [h[0], h[1] + .2, h[2]] : null; }
+      if (r === "M") { P.vial.visible = gk === "draw"; P.syr.visible = gk === "draw" || dAge < 5200; }
+      if (r === "A") { P.scope.visible = gk === "ett"; P.tube.visible = gk === "ett" && dg.p > .3; P.suct.visible = gk === "suction"; P.disc.visible = gk === "confirm"; }
+      if (r === "D") P.pads.forEach(q => q.visible = gk === "pads");
+      { const h = spot || P.home, q = P.root.position, m = .07, far = Math.hypot(h[0] - q.x, h[1] - q.z); q.x = lerp(q.x, h[0], m); q.z = lerp(q.z, h[1], m); q.y = far > .08 ? Math.abs(Math.sin(t * 9)) * .025 : 0; let da = h[2] - P.root.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); P.root.rotation.y += da * m; }
+      { const B = P.bub, y = !mini && P.say && performance.now() - P.say.t < P.say.ms ? P.say : null; if (y) { bubDraw(B, y.x, null); B.visible = true; } else if (dg && DOING[gk]) { bubDraw(B, DOING[gk], dg.p); B.visible = true; } else B.visible = false; if (mini) { const nr = FOC[dk] ? FOC[dk] === r : true; P.lb.visible = !B.visible && (view !== "auto" || nr); if (view === "auto" && !nr) B.visible = false; B.position.y = 1.96; } }
       pose(P, ps, k, ex);
       /* 呼吸起伏 */
       P.spine.position.y = .06 + Math.sin(t * 1.6 + r.charCodeAt(0)) * .004;
     }
     /* BVM 位置：病人臉上方、A 手中 */
-    gear.bvm.visible = bagOn && run; if (gear.bvm.visible) { const sq = (t % 6) < .7 ? 1 : 0; gear.bvm.position.set(-1.0, .98, 0); gear.ball.scale.set(1.6, 1 - sq * .35, 1 - sq * .2); }
+    const aDo = run ? curDoing(S, "A", now) : null, aBusy = !!aDo && ["ett", "suction", "confirm"].includes(aDo.g); g.mask.visible = g.mask.visible && !aBusy;
+    gear.bvm.visible = bagOn && run && !aBusy; if (gear.bvm.visible) { const sq = (t % 6) < .7 ? 1 : 0; gear.bvm.position.set(-1.0, .98, 0); gear.ball.scale.set(1.6, 1 - sq * .35, 1 - sq * .2); }
     gear.board.visible = arrest || cpr;
     /* 線 */
     if (gear._lk !== `${pads}${S.iv}${S.monitor}`) { gear._lk = `${pads}${S.iv}${S.monitor}`; while (gear.lines.children.length) gear.lines.remove(gear.lines.children[0]);
@@ -3281,10 +3347,11 @@ const WARD = (() => {
       else if (S.monitor) gear.lines.add(lineBetween(new T.Vector3(-1.8, 1.55, .5), new T.Vector3(-.3, .88, .05), 0x333333));
       if (S.iv === "IV") gear.lines.add(lineBetween(new T.Vector3(-.85, 1.66, .78), new T.Vector3(.0, .78, .3), 0x9CC8F0));
       if (S.iv === "IO") gear.lines.add(lineBetween(new T.Vector3(-.85, 1.66, .78), new T.Vector3(.48, .76, .15), 0x9CC8F0)); }
-    gear.flash.intensity = sAge < 300 ? 6 * (1 - sAge / 300) : 0;
-    gear.drugPop.visible = dAge < 4000; if (gear.drugPop.visible) { gear.drugPop.position.y = 2.0 + dAge / 4000 * .4; gear.drugPop.material.opacity = 1 - dAge / 4000; }
+    gear.flash.intensity = sAge < 300 ? 6 * (1 - sAge / 300) : 0; if (clr) gear.bvm.visible = false;
+    gear.drugPop.visible = false;
+    for (let i = POPS.length - 1; i >= 0; i--) { const o = POPS[i], a = (performance.now() - o.t) / 4600; if (a >= 1) { sim.remove(o.sp); POPS.splice(i, 1); continue; } o.sp.position.y = o.y + a * .3; o.sp.material.opacity = Math.min(1, (1 - a) * 2.2); }
     /* 監視器畫面：複製大面板監視器 */
-    const src = document.querySelector("#bMon canvas.moncv"); const gx = monCv.getContext("2d");
+    const src = document.querySelector("#bMon canvas.moncv") || document.querySelector("#pBody canvas.moncv"); const gx = monCv.getContext("2d");
     gx.fillStyle = "#05090C"; gx.fillRect(0, 0, monCv.width, monCv.height);
     if (src && src.width && S.monitor) { try { gx.drawImage(src, 0, 0, monCv.width, monCv.height); } catch (e) {} }
     else { gx.fillStyle = "#3A4A55"; gx.font = "28px system-ui"; gx.textAlign = "center"; gx.fillText(S.monitor ? "" : "監視器未接", monCv.width / 2, monCv.height / 2); }
@@ -3295,10 +3362,21 @@ const WARD = (() => {
     placeCam(); R.render(scene, cam);
     raf = requestAnimationFrame(frame);
   }
+  const PIN = { bvm: "BVM 給氧", suction: "抽痰完成", etco2: "ETCO₂ 已接上", sga: "i-gel 已放置", opa: "口咽已放置", npa: "鼻咽已放置" };
+  const seenE = new Set();
+  function news(s){ const key = e => (e.cid || e.i) + e.g;
+    if (evN < 0) { evN = 1; seenE.clear(); s.ev.forEach(e => seenE.add(key(e))); return; }
+    s.ev.forEach(e => { const k = key(e); if (seenE.has(k)) return; seenE.add(k); const P = people[e.w]; if (NOW() - e.t > 15000) return;
+      if (P && e.sp && !e.quiet) P.say = { x: e.g === "cmd" ? e.sp : e.sp, t: performance.now(), ms: Math.min(5200, 2200 + e.sp.length * 90) };
+      if (e.g.startsWith("drug_")) pop("💉 " + String(e.sp || "").replace("現在給予 ", ""), "#1B7D63", -.45, 1.5, .55);
+      else if (e.g === "ett") pop("🫁 插管完成", "#1D74A0", -.95, 1.45, 0); else if (e.g === "confirm") pop("✅ 管路位置確認", "#1D74A0", -.6, 1.45, 0);
+      else if (e.g === "iv") pop(`🩸 ${s.iv} 建立完成`, "#1B7D63", .2, 1.35, .5); else if (e.g === "pads") pop("⚡ 貼片已貼", "#B7790A", -.2, 1.4, -.2); else if (e.g === "o2") pop("🌬 開始給氧", "#1D74A0", -.95, 1.45, 0);
+      else if (e.g.startsWith("air_") && PIN[e.g.slice(4)]) pop(PIN[e.g.slice(4)], "#1D74A0", -.95, 1.45, 0); }); }
   function kick(){ if (!raf && on && vis) raf = requestAnimationFrame(frame); }
 
-  async function start(host){
-    el = host; el.innerHTML = `<div class="w3bar"><div class="w3seg">${[["all", "全區"], ["side", "床邊"], ["lead", "Leader 視角"], ["head", "床頭"], ["top", "俯視"]].map(([k, n]) => `<button data-wv="${k}" class="${view === k ? "on" : ""}">${n}</button>`).join("")}<button data-wauto class="${auto ? "on" : ""}">↻ 自動旋轉</button></div>
+  let mini = false;
+  async function start(host, op){
+    mini = !!(op && op.mini); evN = -1; if (mini) { view = "auto"; fp = false; dc = null; } else if (view === "auto") view = LS("sim2-3dview") || "side"; el = host; el.innerHTML = mini ? `<div class="w3stage mini"><div class="w3load">載入 3D 急救區中…</div></div>` : `<div class="w3bar"><div class="w3seg">${[["all", "全區"], ["side", "床邊"], ["lead", "Leader 視角"], ["head", "床頭"], ["top", "俯視"]].map(([k, n]) => `<button data-wv="${k}" class="${view === k ? "on" : ""}">${n}</button>`).join("")}<button data-wauto class="${auto ? "on" : ""}">↻ 自動旋轉</button></div>
       <div class="w3seg">${SIMBEDS.map(b => `<button data-wbed="${b}" class="${(LS("sim2-3dbed") || "C5") === b ? "on" : ""}">${b}</button>`).join("")}</div></div>
       <div class="w3stage"><div class="w3load">載入 3D 急救區中…</div></div><small class="w3tip">拖曳旋轉、滾輪或兩指縮放；隊員只顯示已加入的角色（沒人加入時全部顯示）。</small>`;
     try { T = await load(); } catch (e) { el.querySelector(".w3load").textContent = "3D 元件載入失敗（需要網路），請改用 2D。"; return; }
@@ -3321,7 +3399,7 @@ const WARD = (() => {
       if (a) { auto = !auto; a.classList.toggle("on", auto); kick(); }
       if (b) { LS("sim2-3dbed", b.dataset.wbed); el.querySelectorAll("[data-wbed]").forEach(x => x.classList.toggle("on", x === b)); ward.userData.others.forEach(([n, k]) => k.visible = n !== b.dataset.wbed);
         buildSim(b.dataset.wbed); pat.root.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xE6BFA0) { o.material = o.material.clone(); o.material.userData.skin = 1; } }); kick(); } };
-    const fit = () => { const w = stage.clientWidth || 800, h = Math.round(Math.min(window.innerHeight * .72, w * .58)); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); kick(); };
+    const fit = () => { const w = stage.clientWidth || 800, h = mini ? Math.round(Math.min(Math.max(190, window.innerHeight * (innerWidth > 900 ? .33 : .28)), w * .72)) : Math.round(Math.min(window.innerHeight * .72, w * .58)); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); kick(); };
     new ResizeObserver(fit).observe(stage); fit();
     new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(stage);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
@@ -3330,9 +3408,11 @@ const WARD = (() => {
   return {
     isOn: () => LS("sim2-3d") === "1",
     set(v){ LS("sim2-3d", v ? "1" : "0"); },
-    mount(host){ if (el === host && on) return; on = false; start(host); },
+    mount(host, op){ if (el === host && on) return; on = false; start(host, op); },
     stop(){ on = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
-    update(s){ S = s; kick(); }
+    update(s){ S = s; if (sim && s) news(s); kick(); },
+    next(){ const V = ["auto", "head", "top", "side"], k = V[(V.indexOf(view) + 1) % V.length]; if (k === "auto") { view = k; fp = false; dc = null; kick(); } else { const o = LS("sim2-3dview"); setView(k); if (o) LS("sim2-3dview", o); } return { auto: "自動跟拍", head: "床頭", top: "俯視", side: "床邊" }[k]; },
+    host: () => on ? el : null
   };
 })();
 
@@ -3511,23 +3591,34 @@ const ROLES = {
 };
 const ROLE_ORDER = ["L", "C", "A", "D", "M", "R"];
 /* Leader 用說的下指令：從一句話判斷「給誰、做什麼」（規則比對，不用 AI） */
-const CMD_DRUG = [["amio150", /(amio|胺碘|安美達).*(150)|150.*(amio|胺碘)/i], ["amio300", /amio|胺碘|安美達/i], ["epidrip", /(epi|腎上腺).*(滴注|drip|pump)/i], ["epi", /epi|腎上腺素|bosmin(?!.*肌肉)/i], ["atropine", /atropine|阿托品/i], ["adeno12", /adeno\w*.*12|腺苷.*12/i], ["adeno6", /adeno|腺苷/i],
-  ["nahco3", /nahco|bicarb|碳酸氫|小蘇打/i], ["ca", /calcium|鈣/i], ["mg", /mgso|magnes|鎂/i], ["kcl", /kcl|補鉀|氯化鉀/i], ["insulin", /insulin|胰島素|\bri\b/i], ["d50", /d50|五十|葡萄糖/i], ["naloxone", /naloxone|納洛酮/i], ["pam", /\bpam\b|解磷/i],
+const CMD_DRUG = [["amio150", /(amio|胺碘|安美達|cordarone|臟得樂).*(150)|150.*(amio|胺碘|cordarone)/i], ["amio300", /amio|胺碘|安美達|cordarone|臟得樂/i], ["epidrip", /(epi|腎上腺).*(滴注|drip|pump)/i], ["epi", /epi|腎上腺素|bosmin(?!.*肌肉)/i], ["atropine", /atropin|阿托品/i], ["adeno12", /adeno\w*.*12|腺苷.*12/i], ["adeno6", /adeno|腺苷/i],
+  ["nahco3", /nahco|bicarb|碳酸氫|小蘇打|jusomin/i], ["ca", /calcium|鈣/i], ["mg", /mgso|magnes|鎂/i], ["kcl", /kcl|補鉀|氯化鉀/i], ["insulin", /insulin|胰島素|\bri\b/i], ["d50", /d50|五十|葡萄糖/i], ["naloxone", /naloxone|納洛酮/i], ["pam", /\bpam\b|解磷/i],
   ["alteplase", /alteplase|rt-?pa|血栓溶解/i], ["blood", /輸血|備血/i], ["ns", /\bns\b|生理食鹽水|輸液|大量給水/i], ["norepi", /norepi|levophed|升壓/i], ["bosmin", /bosmin.*(肌肉|im)|肌肉.*bosmin/i], ["vena", /vena/i], ["oradexon", /oradexon|類固醇/i], ["abx", /抗生素/i]];
 function parseCmd(t){
   t = String(t || ""); const has = re => re.test(t);
   const j = (t.match(/(\d{2,3})\s*(j|焦耳|焦)/i) || [])[1];
-  if (has(/電擊|充電|焦耳|貼片|監視器|判讀|心律|節律器/)) {
+  if (has(/暫停|停止壓胸|停一下|先停/)) return { to: "C", g: "hold" };
+  if (has(/接上?.*(n\/?s|點滴|生理)/i)) return { to: "M", g: "line" };
+  if (has(/電擊|去顫|defib|shock|電一下|充電|焦耳|貼片|監視器|判讀|心律|節律器/i)) {
     if (has(/貼片|監視器/)) return { to: "D", g: "pads" }; if (has(/節律器/)) return { to: "D", g: "pace" }; if (has(/判讀|心律/) && !j) return { to: "D", g: "call" };
-    if (j || has(/電擊/)) { const sync = has(/(?<!非)同步|sync/i); return { to: "D", g: "shock", p: { sync, j: +(j || 200) } }; }
+    if (j || has(/電擊|去顫|defib|shock|電一下/i)) { const sync = has(/(?<!非)同步|sync/i); return { to: "D", g: "shock", p: { sync, j: +(j || 200) } }; }
     return { to: "D", g: "charge" }; }
   if (has(/提醒|計時|時間|記錄/)) return { to: "R", g: has(/epi/i) ? "tepi" : has(/兩分鐘|換手/) ? "tcyc" : "note" };
   const d = CMD_DRUG.find(x => x[1].test(t)); if (d) return { to: "M", g: d[0] };
-  if (has(/iv|io|打針|建立管路|骨內/i)) return { to: "M", g: "iv" };
-  if (has(/換手/)) return { to: "C", g: "swap" }; if (has(/暫停|檢查脈搏|摸脈搏|停一下/)) return { to: "C", g: "hold" }; if (has(/繼續壓/)) return { to: "C", g: "resume" }; if (has(/壓胸|cpr/i)) return { to: "C", g: "cpr" };
-  if (has(/插管/)) return { to: "A", g: "ett" }; if (has(/抽痰/)) return { to: "A", g: "suction" }; if (has(/etco|二氧化碳|確認管/i)) return { to: "A", g: "etco2" }; if (has(/bvm|面罩|甦醒球|通氣/i)) return { to: "A", g: "bvm" }; if (has(/給氧|氧氣/)) return { to: "A", g: "o2" };
+  if (has(/iv|io\b|打針|打點滴|on\s*line|靜脈|建立管路|骨內/i)) return { to: "M", g: "iv" };
+  if (has(/換手|換人/)) return { to: "C", g: "swap" }; if (has(/暫停|檢查脈搏|摸脈搏|停一下/)) return { to: "C", g: "hold" }; if (has(/繼續壓/)) return { to: "C", g: "resume" }; if (has(/壓胸|按壓|cpr|開始壓/i)) return { to: "C", g: "cpr" };
+  if (has(/插[管館]|\bendo\b|intubat|氣管內管/i)) return { to: "A", g: "ett" }; if (has(/抽痰|抽吸|suction/i)) return { to: "A", g: "suction" }; if (has(/etco|二氧化碳|確認管/i)) return { to: "A", g: "etco2" }; if (has(/氧氣?面罩|給氧|nrm|non-?rebreath/i) && !has(/bvm|ambu|甦醒球/i)) return { to: "A", g: "o2" }; if (has(/bvm|ambu|面罩|甦醒球|通氣|擠壓/i)) return { to: "A", g: "bvm" }; if (has(/給氧|氧氣/)) return { to: "A", g: "o2" };
   return null;
 }
+/* 單人練習：一句話可以一次交代好幾件事，例如「開始壓胸，準備插管，給 Epi 1 mg」 */
+function soloCmds(x){
+  const mk = (c, t) => Object.assign({ type: "cmd", x: t.slice(0, 50) }, c); let out = [];
+  x.split(/[，,。；;、\n]|然後|接著|再來|同時|並且/).map(t => t.trim()).filter(Boolean).forEach(t => { const c = parseCmd(t); if (c && !out.some(o => o.to === c.to && o.g === c.g)) out.push(mk(c, t)); });
+  if (out.some(o => DRUG_BY[o.g])) out = out.filter(o => !(o.g === "iv" && /推|push|bolus|注射/i.test(o.x)));
+  if (out.length < 2) { const c = parseCmd(x); out = c ? [mk(c, x)] : []; }
+  return out;
+}
+const SOLO_EG = "NPC 聽不懂這句。可以說：「給 Epi 1 mg」「準備插管」「非同步 200 焦耳電擊」";
 /* 自由提問可以指定問誰（系統自動時由 AI 扮演） */
 const WHO = { family: ["🧑‍🦳", "問家屬"], witness: ["🚑", "問目擊者／救護員"], consult: ["🩺", "電話會診"], nurse: ["🏥", "問床邊護理師"] };
 const roleName = k => ROLES[k] ? ROLES[k][0] : k === "H" ? "主持" : "系統";
@@ -3580,7 +3671,7 @@ function blankState(meta){
     caseId: meta.mode === "auto" ? "vf" : "", rhythm: "none", pulse: false, vit: { hr: 0, sbp: 0, dbp: 0, spo2: 0, rr: 0, etco2: 12, temp: 36.4 }, show: false,
     monitor: false, etco2On: false, cpr: false, cprSince: 0, pauseAt: 0, pauses: [], defib: { sync: false, j: 200, charged: 0, clearAt: 0 },
     airway: { dev: "", ett: null, confirm: false }, iv: "", trend: null, stateId: "", custom: {}, cmds: [], asks: [], drugs: [], shocks: [], calls: [], pcalls: [], procs: [], ht: {}, clues: [],
-    ev: [], epiLast: 0, o2: null, hints: [], rhy: [], dstep: 0, fb: null, fbPub: 0, refl: {}, arrestAt: 0, vfAt: 0, syncAt: 0, bradyAt: 0, fm: meta.mode === "auto" ? "practice" : "exam", fclue: {}, views: {}, orders: [], fixAt: 0, roscAt: 0, fph: "", fphAt: 0, chat: [], intr: [], cues: {}, rec: false, recs: [], recDone: 0, saved: meta.saved, saveErr: meta.saveErr, n: meta.n };
+    ev: [], epiLast: 0, o2: null, hints: [], rhy: [], dstep: 0, fb: null, fbPub: 0, refl: {}, arrestAt: 0, vfAt: 0, syncAt: 0, bradyAt: 0, fm: meta.mode === "auto" ? "practice" : "exam", fclue: {}, views: {}, orders: [], fixAt: 0, roscAt: 0, fph: "", fphAt: 0, chat: [], intr: [], cues: {}, doing: {}, rec: false, recs: [], recDone: 0, saved: meta.saved, saveErr: meta.saveErr, n: meta.n };
 }
 function applyCase(S, id){
   const c = CASE_BY[id]; if (!c) return;
@@ -3590,9 +3681,12 @@ function applyCase(S, id){
 }
 /* 事件 → 狀態。ev：板子動態用 {t,w,x(公開),xt(教師看),g,sp(播報),hide} */
 function derive(meta, events){
+  /* 單人練習：畫面先顯示、伺服器後確認。同一筆只算一次（cid），時間以按下去的時候為準（ct） */
+  const seenC = new Set(); events = events.filter(e => { const c = e.a && e.a.cid; if (!c) return true; if (seenC.has(c)) return false; seenC.add(c); return true; })
+    .map(e => e.a && e.a.ct && !e.tmp ? Object.assign({}, e, { t: Math.max(e.t - 60000, Math.min(e.t, +e.a.ct || e.t)) }) : e);
   const S = blankState(meta);
   if (S.mode === "auto") applyCase(S, "vf");
-  const log = (e, x, o = {}) => S.ev.push(Object.assign({ t: e.t, w: e.w, x, xt: o.xt || x, g: o.g || e.a.type, sp: o.sp === undefined ? null : o.sp, i: e.i }, o));
+  const log = (e, x, o = {}) => S.ev.push(Object.assign({ cid: e.a && e.a.cid || "", t: e.t, w: e.w, x, xt: o.xt || x, g: o.g || e.a.type, sp: o.sp === undefined ? null : o.sp, i: e.i }, o));
   /* 教師手機的「建議反應」：學員做了處置，提示病人可能的變化，一鍵套用 */
   const hint = (e, x, opts) => { if (S.mode !== "auto") S.hints.push({ id: e.i, t: e.t, x, opts: opts || [] }); };
   const V = (e, o) => Object.assign({}, curVit(S, e.t), o);
@@ -3699,8 +3793,9 @@ function derive(meta, events){
       const p = a.p && a.g === "shock" ? { sync: !!a.p.sync, j: +a.p.j || 0 } : null;
       S.cmds.push({ id: "c" + (S.cmds.length + 1), to: a.to, g: a.g || "", x, t, ack: 0, done: 0, p });
       log(e, `Leader → ${roleName(a.to)}：${x}`, { g: "cmd", to: a.to, sp: `${roleName(a.to)}，${x}` }); return; }
+    if (a.type === "doing") { const c = S.cmds.find(c => c.id === a.id); if (c && c.to === role && !c.done && Array.isArray(a.seq)) S.doing[role] = { id: c.id, t, seq: a.seq.slice(0, 8).map(x => [String(x[0]).slice(0, 12), Math.max(0, Math.min(60000, +x[1] || 0))]) }; return; }
     if (a.type === "ack" || a.type === "done") { const c = S.cmds.find(c => c.id === a.id); if (!c || c.to !== role) return;
-      if (a.type === "ack" && !c.ack) { c.ack = t; log(e, `收到：${c.x}`, { g: "ack", quiet: true }); }
+      if (a.type === "ack" && !c.ack) { c.ack = t; const sy = String(a.say || "").slice(0, 80); if (sy) log(e, sy, { g: "say", sp: sy }); else log(e, `收到：${c.x}`, { g: "ack", quiet: true }); }
       if (a.type === "done" && !c.done) { if (!c.ack) c.ack = t; c.done = t; log(e, `完成：${c.x}`, { g: "done", sp: `${c.x}，完成` }); }
       return; }
     /* ---- 正式教案：調閱病歷、下單檢查（任何角色都可以） ---- */
@@ -3820,6 +3915,11 @@ function derive(meta, events){
     }
   }
 }
+/* NPC 現在做到哪一步：{ g 動作, p 進度 0–1 } */
+function curDoing(S, role, now){ const d = S.doing && S.doing[role]; if (!d || !d.seq.length) return null; let el = now - d.t;
+  for (const [g, ms] of d.seq) { if (el < ms) return { g, p: Math.max(0, el / ms) }; el -= ms; }
+  const c = S.cmds.find(x => x.id === d.id); return el < 4000 && c && !c.done ? { g: d.seq[d.seq.length - 1][0], p: 1 } : null; }
+const DOING = { iv: "打 IV 中", line: "接點滴中", draw: "抽藥中", ett: "插管中", bvm: "準備 BVM", o2: "接氧氣中", suction: "抽痰中", etco2: "接 ETCO₂ 中", confirm: "聽診確認中", pads: "貼貼片中", call: "看心律中", set: "調整能量中", charge: "充電中", clear: "請大家離開", pace: "設定節律器中", hold: "摸脈搏中", cpr: "就位中", note: "記錄中" };
 /* 目前生命徵象（漸變中就內插） */
 function curVit(S, now){
   const T = S.trend; if (!T || now >= T.t0 + T.dur * 1000) return S.vit;
@@ -5328,7 +5428,7 @@ function reasonHint(S){
 }
 
 /* ================= 共用小工具 ================= */
-const SIM_VER = "2026.11.30-d";
+const SIM_VER = "2026.12.28-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -5361,11 +5461,12 @@ function armed(btn){ const k = armKey(btn);
 
 /* ================= 房間同步 ================= */
 const ST = { code: "", meta: null, events: [], S: null, poll: 0, tick: 0, off: 0, gone: false, paintFns: [] };
-function stopRoom(){ clearInterval(ST.poll); clearInterval(ST.tick); ST.poll = ST.tick = 0; ST.paintFns = []; }
-/* 拉新事件：同一時間只拉一次；拉的時候又有人要拉，結束後再補拉一次 */
+function stopRoom(){ clearInterval(ST.poll); clearInterval(ST.tick); ST.poll = ST.tick = 0; ST.paintFns = []; document.body.classList.remove("solo1", "typing"); }
+/* 拉新事件：同一時間只拉一次。拉的時候又有人要拉，就排在這次之後再拉一次；
+   等的人只等「下一次」，不會因為每秒同步一直插進來而永遠等不到（連線慢於 1 秒時會發生） */
 async function pull(){
-  if (ST.busy) { ST.again = true; return ST.busy; }
-  const job = ST.busy = (async () => { do { ST.again = false; await pull1(); } while (ST.again); })();
+  if (ST.busy) { if (!ST.next) { const n = ST.next = ST.busy.catch(() => {}).then(() => { if (ST.next === n) ST.next = null; return pull(); }); } return ST.next; }
+  const job = ST.busy = pull1();
   try { await job; } finally { if (ST.busy === job) ST.busy = null; }
 }
 const realN = () => ST.events.filter(e => !e.tmp).length;
@@ -5380,15 +5481,16 @@ async function pull1(){
   if (r.vd) Object.assign(VCACHE, r.vd);
   /* 房間用了這台裝置還沒載入的新教案：重新讀題庫 */
   if (r.ev && r.ev.some(e => e.a && e.a.type === "case" && !CASE_BY[e.a.id]) && !ST.bankRetry) { ST.bankRetry = 1; await bankLoad(true); }
-  if (r.ev && r.ev.length) { const have = new Set(ST.events.map(e => e.i)); r.ev.forEach(e => { if (!have.has(e.i)) ST.events.push(e); }); ST.events.sort((a, b) => a.i - b.i); }
+  if (r.ev && r.ev.length) { const have = new Set(ST.events.map(e => e.i)); r.ev.forEach(e => { if (!have.has(e.i)) ST.events.push(e); }); ST.events.sort((a, b) => a.i - b.i);
+    const got = new Set(ST.events.filter(e => !e.tmp && e.a && e.a.cid).map(e => e.a.cid)); if (got.size) ST.events = ST.events.filter(e => !(e.tmp && e.a.cid && got.has(e.a.cid))); }
   /* 保險：事件編號要從 0 連續；有缺就整份重拿 */
-  const real = ST.events.filter(e => !e.tmp); if (real.some((e, k) => e.i !== k)) { ST.events = ST.events.filter(e => e.tmp); ST.again = true; return; }
+  const real = ST.events.filter(e => !e.tmp); if (real.some((e, k) => e.i !== k)) { ST.events = ST.events.filter(e => e.tmp); return gen === ST.gen ? pull1() : undefined; }
   repaint();
 }
 function startRoom(code, ...fns){
-  stopRoom(); ST.histDone = 0; ST.gen = (ST.gen || 0) + 1; ST.busy = null; ST.again = false; ST.code = code; ST.events = []; ST.S = null; ST.meta = null; ST.paintFns = fns;
+  stopRoom(); ST.histDone = 0; ST.gen = (ST.gen || 0) + 1; ST.busy = null; ST.next = null; ST.code = code; ST.events = []; ST.S = null; ST.meta = null; ST.paintFns = fns;
   /* 演練中每秒同步；等待開始、結束後放慢到 2–3 秒（減少 Apps Script 排隊，演練中的動作就更快） */
-  let skip = 0; ST.poll = setInterval(() => { if (document.hidden) return; const S = ST.S, hot = S && S.chat.length && NOW() - S.chat[S.chat.length - 1].t < 30000; if (S && S.status !== "run" && !hot && (skip++ % (LIVE() ? 3 : 2))) return; pull(); }, LIVE() ? 1000 : 600);
+  let skip = 0; ST.poll = setInterval(() => { if (document.hidden || ST.busy) return; const S = ST.S, hot = S && S.chat.length && NOW() - S.chat[S.chat.length - 1].t < 30000; if (S && S.status !== "run" && !hot && (skip++ % (LIVE() ? 3 : 2))) return; pull(); }, LIVE() ? 1000 : 600);
   ST.tick = setInterval(() => { if (!ST.S) return; if (ST.S.status !== "end" || fCase(ST.S)) paintTimers(ST.S); try { fTick(ST.S); recTick(ST.S); aiTick(ST.S); intrTick(ST.S); npcTick(ST.S); } catch (e) { console.error(e); } }, 1000);
   return (window.BANKP || Promise.resolve()).then(() => pull());
 }
@@ -5396,6 +5498,7 @@ const NOW = () => Date.now() + ST.off;
 let PEND = 0;
 async function act(a, extra){
   const seat = ST.seat; if (!seat) return toast("請先加入房間", true);
+  if (SOLO()) { soloSend(seat.role, seat.key, a, extra).then(r => { if (r === null || r && r.ok) return; toast((r && r.error) || "沒有送出，請再按一次", true); if (r && r.rejoin) { seatSet(ST.code, null); go("j-" + ST.code); } }); return true; }
   /* 先在自己手機上顯示結果（不用等伺服器），伺服器確認後再換成正式事件 */
   const tmp = { i: 1e9 + (++PEND), t: NOW(), w: seat.role, a, tmp: 1 }; ST.events.push(tmp); repaint();
   const r = await api("simAct", Object.assign({ code: ST.code, key: seat.key, a }, extra || {}));
@@ -5728,44 +5831,67 @@ const NPC_ROLES = ["C", "A", "D", "M", "R"];
 const npcGet = c => { try { return JSON.parse(localStorage.getItem("sim2-npc-" + c) || "null"); } catch (e) { return null; } };
 const npcSet = (c, v) => { try { localStorage.setItem("sim2-npc-" + c, JSON.stringify(v)); } catch (e) {} };
 const SOLO = () => !!(ST.code && npcGet(ST.code) && hostGet(ST.code));
-const NPCQ = {};
-async function npcAct(role, a){ const K = npcGet(ST.code); if (!K || !K[role]) return false;
-  const r = await api("simAct", { code: ST.code, key: K[role], a, token: "" }); if (r && r.ok) { await pull(); return true; } return false; }
-async function soloHost(a){ const h = hostGet(ST.code); if (!h) return false; const extra = {};
+/* 這台裝置要送的動作排成一列：前一筆確認了才送下一筆，順序不會亂；畫面不用等 */
+const SQ = { p: Promise.resolve() }; let CIDN = 0;
+const newCid = () => Date.now().toString(36) + (++CIDN).toString(36) + Math.random().toString(36).slice(2, 5);
+function soloSend(w, key, a, extra){
+  const code = ST.code; a = Object.assign({}, a, { ct: Math.round(NOW()), cid: newCid() });
+  const tmp = { i: 1e9 + (++PEND), t: a.ct, w, a, tmp: 1 }; ST.events.push(tmp); repaint();
+  const job = SQ.p.then(async () => { if (ST.code !== code) return null; let r = null;
+    for (let k = 0; k < 3; k++) { r = await api("simAct", Object.assign({ code, key, a }, w === "L" ? {} : { token: "" }, extra || {})); if (r && (r.ok || !r.net)) break; await wait(900); }
+    if (r && r.ok) pull(); else { ST.events = ST.events.filter(e => e !== tmp); repaint(); }
+    return r; });
+  SQ.p = job.catch(() => {}); return job;
+}
+const npcAct = (role, a) => { const K = npcGet(ST.code); return K && K[role] ? soloSend(role, K[role], a) : Promise.resolve(false); };
+async function soloHost(a){ const h = hostGet(ST.code); if (!h) return false; const extra = {}; await SQ.p;
   if (a.type === "end" && ST.S) { const fin = derive(ST.meta, ST.events.concat([{ i: 1e9, t: NOW(), w: "H", a: { type: "end" } }])); extra.summary = summarize(fin); extra.log = logRows(fin); }
   const r = await api("simAct", Object.assign({ code: ST.code, key: h.key, a }, extra)); if (r && r.ok) { await pull(); return true; } toast((r && r.error) || "沒有送出", true); return false; }
 const wait = ms => new Promise(r => setTimeout(r, ms));
-/* 各指令的執行步驟：[延遲毫秒, 動作] */
+/* 各指令的執行步驟：[需要幾毫秒, 做完送出的動作, 這段時間在做什麼（3D 動作用）] */
 function npcPlan(S, c){
-  const g = c.g, rnd = (a, b) => a + Math.random() * (b - a);
-  if (c.to === "C") return g === "hold" ? [[rnd(600, 1200), { type: "hold" }], [rnd(3500, 5000), () => ({ type: "pcall", p: !!ST.S.pulse })]]
-    : g === "swap" ? [[rnd(1500, 2500), { type: "cpr", swap: 1 }]] : g === "cpr" || g === "resume" ? [[rnd(1200, 2200), { type: "cpr" }]] : [];
-  if (c.to === "A") return g === "o2" ? [[rnd(2500, 4000), { type: "o2", dev: "nrm", f: 15 }]] : g === "bvm" ? [[rnd(2500, 4000), { type: "air", k: "bvm" }]]
-    : g === "suction" ? [[rnd(3000, 5000), { type: "air", k: "suction" }]] : g === "ett" ? [[rnd(15000, 22000), { type: "ett", size: "7.5", depth: 22 }]]
-    : g === "etco2" ? [[rnd(3000, 5000), { type: "air", k: "etco2" }], [rnd(2000, 3000), { type: "confirm" }]] : [];
-  if (c.to === "D") { if (g === "pads") return [[rnd(5000, 7000), { type: "pads" }]];
-    if (g === "call") return [[rnd(1500, 3000), () => ({ type: "call", r: ST.S.rhythm })]];
-    if (g === "charge") return [[rnd(2500, 3500), { type: "charge" }]];
-    if (g === "pace") return [[rnd(5000, 7000), { type: "pace", rate: 70, ma: 60 }]];
+  const g = c.g, rnd = (a, b) => Math.round(a + Math.random() * (b - a)), tell = x => [[500, { type: "say", x }, ""]];
+  if (c.to === "C") return g === "hold" ? [[rnd(500, 900), { type: "hold" }, "hold"], [rnd(3500, 5000), () => ({ type: "pcall", p: !!ST.S.pulse }), "hold"]]
+    : g === "swap" ? [[rnd(1200, 2000), { type: "cpr", swap: 1 }, "cpr"]] : g === "cpr" || g === "resume" ? (S.cpr ? tell("已經在壓胸了，持續按壓") : [[rnd(900, 1600), { type: "cpr" }, "cpr"]]) : [];
+  if (c.to === "A") return g === "o2" ? [[rnd(2500, 4000), { type: "o2", dev: "nrm", f: 15 }, "o2"]] : g === "bvm" ? [[rnd(2500, 4000), { type: "air", k: "bvm" }, "bvm"]]
+    : g === "suction" ? [[rnd(3500, 5000), { type: "air", k: "suction" }, "suction"]]
+    : g === "ett" ? (S.airway.ett ? tell(`已經插管了，${S.airway.ett.size} 號，固定 ${S.airway.ett.depth} 公分`) : [[rnd(11000, 14000), { type: "ett", size: "7.5", depth: 22 }, "ett"]])
+    : g === "etco2" ? [[rnd(2500, 3500), { type: "air", k: "etco2" }, "etco2"], [rnd(3000, 4000), { type: "confirm" }, "confirm"]] : [];
+  if (c.to === "D") { const pre = S.monitor ? [] : [[300, { type: "say", x: "還沒貼貼片，先貼上" }, "pads"], [rnd(4000, 5500), { type: "pads" }, "pads"]];
+    if (g === "pads") return S.monitor ? tell("貼片已經貼好，監視器也接上了") : [[rnd(4500, 6000), { type: "pads" }, "pads"]];
+    if (g === "call") return pre.concat([[rnd(1800, 3000), () => ({ type: "call", r: ST.S.rhythm }), "call"]]);
+    if (g === "charge") return pre.concat([[rnd(2500, 3500), { type: "charge" }, "charge"]]);
+    if (g === "pace") return pre.concat([[rnd(4500, 6000), { type: "pace", rate: 70, ma: 60 }, "pace"]]);
     if (g === "shock") { const p = c.p || { sync: false, j: 200 }, st = [];
-      if (!!S.defib.sync !== !!p.sync) st.push([800, { type: "mode", sync: !!p.sync }]);
-      if (p.j && p.j !== S.defib.j) st.push([700, { type: "energy", j: p.j }]);
-      return st.concat([[rnd(2000, 3000), { type: "charge" }], [rnd(1500, 2200), { type: "clear" }], [rnd(1200, 1800), { type: "shock" }]]); } return []; }
-  if (c.to === "M") { const pre = S.iv ? [] : [[300, { type: "say", x: "還沒有管路，先建立 IV" }], [rnd(8000, 11000), { type: "iv", r: "IV" }]];
-    if (g === "iv") return S.iv ? [] : [[rnd(8000, 11000), { type: "iv", r: "IV" }]];
-    if (g === "line") return pre.concat([[rnd(2500, 4000), { type: "line" }]]);
-    if (DRUG_BY[g]) return pre.concat([[rnd(3500, 5500), { type: "drug", k: g }]]); return []; }
-  if (c.to === "R") return [[rnd(1000, 2000), { type: "remind", k: g === "tepi" ? "epi" : g === "tcyc" ? "swap" : "note" }]];
+      if (!!S.defib.sync !== !!p.sync) st.push([800, { type: "mode", sync: !!p.sync }, "set"]);
+      if (p.j && p.j !== S.defib.j) st.push([700, { type: "energy", j: p.j }, "set"]);
+      return pre.concat(st, [[rnd(2000, 3000), { type: "charge" }, "charge"], [rnd(1500, 2200), { type: "clear" }, "clear"], [rnd(1200, 1800), { type: "shock" }, "clear"]]); } return []; }
+  if (c.to === "M") { const line = [rnd(1800, 2600), { type: "line" }, "line"], pre = (S.iv ? [] : [[300, { type: "say", x: "還沒有管路，先打 IV" }, "iv"], [rnd(6000, 8000), { type: "iv", r: "IV" }, "iv"]]).concat(S.line ? [] : [line]);
+    if (g === "iv") return S.iv ? tell(`已經有 ${S.iv} 了，管路通暢`) : [[rnd(6000, 8000), { type: "iv", r: "IV" }, "iv"]];
+    if (g === "line") return S.line ? tell("N/S 已經接上，管路通暢") : pre;
+    if (DRUG_BY[g]) return pre.concat([[rnd(3500, 5000), { type: "drug", k: g }, "draw"]]); return []; }
+  if (c.to === "R") return [[rnd(1000, 2000), { type: "remind", k: g === "tepi" ? "epi" : g === "tcyc" ? "swap" : "note" }, "note"]];
   return [];
 }
+/* 同一台裝置開兩個分頁（手機頁＋大面板）時，只讓一個分頁操作 NPC，看得到的那頁優先 */
+const TABID = Math.random().toString(36).slice(2), NPCQ = {}, NPCR = {};
+function npcLease(){ const k = "sim2-npcl-" + ST.code, now = Date.now(), v = document.hidden ? 0 : 1; let L = null; try { L = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) {}
+  if (!L || L.id === TABID || now - L.t > 4000 || (v && !L.v)) { try { localStorage.setItem(k, JSON.stringify({ id: TABID, t: now, v })); } catch (e) {} return true; } return false; }
+function npcClaim(id){ const k = "sim2-npcc-" + ST.code; let o = {}; try { o = JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) {} if (o[id] && Date.now() - o[id] < 60000) return false; o[id] = Date.now(); try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} return true; }
+async function npcDo(code, c){
+  const live = () => ST.code === code && ST.S && ST.S.status === "run", cur = () => ST.S.cmds.find(x => x.id === c.id);
+  if (!live() || !cur() || cur().done) return;
+  const plan = npcPlan(ST.S, c); if (plan.some(p => p[2])) npcAct(c.to, { type: "doing", id: c.id, seq: plan.filter(p => p[2]).map(p => [p[2], p[0]]) });
+  for (const [ms, a] of plan) { await wait(ms); if (!live()) return; npcAct(c.to, typeof a === "function" ? a() : a); }
+  if (live() && cur() && !cur().done) npcAct(c.to, { type: "done", id: c.id });
+}
 function npcTick(S){
-  if (!S || !SOLO() || S.status !== "run") return;
-  const K = npcGet(ST.code);
-  S.cmds.filter(c => K[c.to] && !c.done && !NPCQ[ST.code + c.id]).forEach(async c => { NPCQ[ST.code + c.id] = 1;
-    await wait(700 + Math.random() * 900);
-    await npcAct(c.to, { type: "ack", id: c.id }); await npcAct(c.to, { type: "say", x: `收到，${c.x}` });
-    for (const [ms, a] of npcPlan(ST.S, c)) { await wait(ms); if (!ST.S || ST.S.status !== "run") return; await npcAct(c.to, typeof a === "function" ? a() : a); }
-    const cur = ST.S && ST.S.cmds.find(x => x.id === c.id); if (cur && !cur.done) await npcAct(c.to, { type: "done", id: c.id }); });
+  if (!S || !SOLO() || S.status !== "run" || !npcLease()) return;
+  const K = npcGet(ST.code), code = ST.code;
+  S.cmds.filter(c => K[c.to] && !c.done && !NPCQ[code + c.id]).forEach(c => { NPCQ[code + c.id] = 1; if (!npcClaim(c.id)) { setTimeout(() => { delete NPCQ[code + c.id]; }, 20000); return; }
+    const q = NPCR[code + c.to] = NPCR[code + c.to] || { n: 0, p: Promise.resolve() }, busy = q.n > 0; q.n++;
+    setTimeout(() => { if (ST.code === code && ST.S && ST.S.status === "run" && !(ST.S.cmds.find(x => x.id === c.id) || {}).ack) npcAct(c.to, { type: "ack", id: c.id, say: busy ? `收到，做完手上的就來：${c.x}` : `收到，${c.x}` }); }, 350 + Math.random() * 450);
+    q.p = q.p.then(() => wait(1100)).then(() => npcDo(code, c)).catch(e => console.error(e)).then(() => { q.n--; }); });
   /* 紀錄 NPC 主動提醒 */
   const t = NOW(), once = (k, fn) => { if (NPCQ[ST.code + k]) return; NPCQ[ST.code + k] = 1; fn(); };
   if (K.R && S.cpr && S.cprSince && t - S.cprSince > 120000) once("sw" + S.cprSince, () => npcAct("R", { type: "remind", k: "swap" }));
@@ -5783,9 +5909,32 @@ async function soloCreate(btn){
     seatSet(r.code, { role: "L", key: me.key, name: me.name }); go("p-" + r.code);
   } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = lab; }
 }
+/* NPC 說話：每個角色聲線不同；排隊唸，太舊的就跳過 */
+const ntts = () => { try { return localStorage.getItem("sim2-ntts") !== "0"; } catch (e) { return true; } }, n3d = () => { try { return localStorage.getItem("sim2-n3d") !== "0"; } catch (e) { return true; } };
+const NV = { C: [.8, 1.12], A: [1.2, 1.08], D: [.95, 1.18], M: [1.32, 1.12], R: [1.06, 1.18] }, NSP = { q: [], on: 0, at: 0 };
+function npcSpeak(w, x){ if (!ntts() || !("speechSynthesis" in window) || !x) return; NSP.q.push({ w, x, t: Date.now() }); npcNext(); }
+function npcNext(){ if (NSP.on && Date.now() - NSP.at < 9000) return; NSP.q = NSP.q.filter(o => Date.now() - o.t < 9000); const o = NSP.q.shift(); if (!o) { NSP.on = 0; return; }
+  const u = new SpeechSynthesisUtterance(o.x.replace(/（[^）]*）/g, "").replace(/ mg/g, " 毫克").replace(/ mL/g, " 毫升").replace(/ETCO₂/g, "潮氣末二氧化碳").replace(/\bIV\b/g, "靜脈").replace(/\bIO\b/g, "骨內").replace(/N\/S/g, "生理食鹽水")); u.lang = "zh-TW";
+  const V = speechSynthesis.getVoices().filter(v => /zh[-_]TW/i.test(v.lang)); try { if (V.length) u.voice = V["CADMR".indexOf(o.w) % V.length]; } catch (e) {} const P = NV[o.w] || [1, 1.1]; u.pitch = P[0]; u.rate = P[1];
+  NSP.on = 1; NSP.at = Date.now(); u.onend = u.onerror = () => { NSP.on = 0; npcNext(); }; try { speechSynthesis.speak(u); } catch (e) { NSP.on = 0; } }
+const NL = { seen: null, code: "" };
+/* 單人頁：3D 現場＋最近三句對話 */
+function soloWatch(S){
+  const box = $("soloW"); if (!box) return; const show = SOLO() && ST.seat && ST.seat.role === "L" && S.status === "run";
+  document.body.classList.toggle("solo1", !!(SOLO() && ST.seat && ST.seat.role === "L" && S.status !== "end")); if (box.hidden === show) box.hidden = !show; if (!show) { if (WARD.host() && box.contains(WARD.host())) WARD.stop(); return; }
+  const ab = document.querySelector(".appbar"); if (ab) box.style.top = Math.max(0, ab.getBoundingClientRect().height) + 4 + "px";
+  if (!box.firstElementChild) { box.innerHTML = `<div id="nWard"></div><div class="nwbt"><button data-ntg="v"></button><button data-ntg="w" aria-label="換角度" title="換角度">🎥</button><button data-ntg="d"></button></div><ol class="nlog" id="nLog" aria-live="polite"></ol>`;
+    const lab = () => { const bv = box.querySelector("[data-ntg=v]"), bd = box.querySelector("[data-ntg=d]"); bv.textContent = ntts() ? "🔊" : "🔇"; bv.setAttribute("aria-label", ntts() ? "隊友聲音：開" : "隊友聲音：關"); bv.title = bv.getAttribute("aria-label"); bd.textContent = n3d() ? "✕" : "🎬 看 3D 現場"; bd.setAttribute("aria-label", n3d() ? "收起 3D" : "看 3D 現場"); box.querySelector("[data-ntg=w]").hidden = !n3d(); box.classList.toggle("flat", !n3d()); $("nWard").hidden = !n3d(); if (n3d()) { WARD.mount($("nWard"), { mini: true }); } else WARD.stop(); };
+    box.onclick = e => { const b = e.target.closest("[data-ntg]"); if (!b) return; if (b.dataset.ntg === "w") { toast("鏡頭：" + WARD.next()); return; } const v = b.dataset.ntg === "v"; try { localStorage.setItem(v ? "sim2-ntts" : "sim2-n3d", (v ? ntts() : n3d()) ? "0" : "1"); } catch (x) {} if (v && !ntts()) { NSP.q = []; try { speechSynthesis.cancel(); } catch (x) {} NSP.on = 0; } lab(); if (ST.S) WARD.update(ST.S); }; lab(); }
+  if (n3d()) WARD.update(S);
+  const key = e => (e.cid || e.i) + e.g, L = S.ev.filter(e => ROLES[e.w] && e.sp && !e.quiet && e.g !== "join" && e.g !== "ask");
+  if (NL.code !== ST.code || !NL.seen) { NL.code = ST.code; NL.seen = new Set(L.map(key)); }
+  L.forEach(e => { const k = key(e); if (NL.seen.has(k)) return; NL.seen.add(k); if (e.w !== "L") npcSpeak(e.w, e.sp); });
+  const h = L.slice(-2).map(e => `<li style="--rc:${ROLES[e.w][2]}"><b>${esc(ROLES[e.w][0])}</b><span>${esc(String(e.sp).replace("N S", "N/S"))}</span></li>`).join("") || `<li class="hint">下一個指令，隊友就會動起來。</li>`; if ($("nLog")._h !== h) { $("nLog")._h = h; $("nLog").innerHTML = h; }
+}
 function soloBarHTML(S){
   if (!SOLO() || !ST.seat || ST.seat.role !== "L") return "";
-  return `<section class="panel solobar"><div><b>🧍 單人練習</b><small>你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。紀錄 NPC 會提醒換手與 Epi 間隔。</small></div>
+  return `<section class="panel solobar"><div><b>🧍 單人練習</b><small>你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。按按鈕、打字、用說的都可以。紀錄 NPC 會提醒換手與 Epi 間隔。</small></div>
     ${S.status === "wait" ? `<button class="btn big shine" data-solo="start">▶ 開始演練</button>` : S.status === "run" ? `<button class="btn ghost" data-solo="end">結束演練</button>` : `<a class="btn" href="#b-${esc(ST.code)}" target="_blank" rel="noopener">📺 看大面板與講評</a>`}</section>`;
 }
 
@@ -5857,7 +6006,7 @@ function player(code){
       ${role !== "T" && !more.length ? `<button class="mini" id="addRole">＋兼任</button>` : ""}
       ${role !== "T" && more.length ? `<div class="rsw">${[{ role }, ...more].map(s => `<button class="${s.role === role ? "on" : ""}" data-sw="${s.role}" style="--rc:${ROLES[s.role][2]}">${ROLES[s.role][0]}</button>`).join("")}<button class="add" id="addRole">＋兼任</button></div>` : ""}
       ${role !== "T" ? `<div class="rsadd" id="rsAdd" hidden><small>人少時一個人可以兼兩、三個角色，上面切換畫面：</small><div class="chips">${ROLE_ORDER.filter(k => k !== role && !more.some(s => s.role === k)).map(k => `<button data-add="${k}" style="--rc:${ROLES[k][2]}">${ROLES[k][0]}</button>`).join("")}</div></div>` : ""}</section>
-    <div id="soloBar"></div>${chatStripHTML()}<div id="pBody" style="--rc:${info[2]}"></div><div id="coachBox"></div>${chatDockHTML()}`;
+    <div id="soloBar"></div><section class="panel solow" id="soloW" hidden></section>${chatStripHTML()}<div id="pBody" style="--rc:${info[2]}"></div><div id="coachBox"></div>${chatDockHTML()}`;
   $("coachBox").onclick = e => { const b = e.target.closest("[data-coach]"), q = e.target.closest("[data-cq]"), r = ST.seat && ST.seat.role; if (!r) return;
     if (b && b.dataset.coach === "first") coachAsk(r, "", true);
     if (b && b.dataset.coach === "send") { const x = ($("coTxt").value || "").trim().slice(0, 300); if (!x) return toast("請先輸入問題"); $("coTxt").value = ""; coachAsk(r, x); }
@@ -5897,7 +6046,7 @@ function player(code){
     $("pBody").innerHTML = (S.voice ? `<div class="voicewrap"><a class="voicebar2" href="${esc(S.voice)}" target="_blank" rel="noopener">🎧 加入語音室<small>${/line\.me/.test(S.voice) ? "LINE" : /meet\.google/.test(S.voice) ? "Google Meet" : "線上會議"}・線上擬真每個人都加入；同一間的人只留一支開麥克風，避免回音</small></a><a class="boardlink" href="#b-${esc(code)}" target="_blank" rel="noopener">📺 看大面板</a></div>` : "") + recBanner(S) + `<div class="hud" id="hud">${fBarHTML(S)}${guideBarHTML(S, role, G)}</div>` + (S.status === "run" && role !== "T" && role !== "C" && !fHold(S) ? compBar(S, role) : "") + intrHTML(S, role, ui) + resultHTML(S, ST.meta) + (S.status === "end" && role !== "T" ? (fCase(S) && S.fph !== "deb" ? (["team", "judge"].includes(S.fph) ? chatHTML(S, role) : ansHTML(S) + myFbHTML(S, role) + checklistHTML(S, role)) : learnerDebHTML(S, role, ui) + myFbHTML(S, role) + checklistHTML(S, role)) : "") + (fHold(S) && role !== "T" ? recHTML(S, role, ui) : (role !== "T" ? myCmds(S, role) : "") + (P.secs ? (() => { const X = P.secs(S, ui), cur = curSec(S, role, ui); return secNavHTML(S, role, ui, G) + `<div class="secbody" data-cur="${cur}">${X[cur] || ""}</div>`; })() : P.html(S, ui)) + (S.status === "end" ? debriefHTML(S, role === "T") : ""));
     Object.entries(vals).forEach(([id, v]) => { const el = $(id); if (el && v !== undefined && el.dataset.keep !== "0" && (el.tagName !== "TEXTAREA" || ui.edited && ui.edited[id])) el.value = v; });
     mountMonitors($("pBody")); paintTimers(S); reArm(); ui.gEl = guideMark($("pBody"), G && !G.wait ? G : null); ui.G = G && !G.wait ? G : null;
-    const hud = $("hud"), hb = document.querySelector(".appbar"); if (hud && hb) { const ts = $("tStrip"), tp = Math.max(0, hb.getBoundingClientRect().height) + (ts && !ts.hidden ? ts.offsetHeight + 6 : 0); hud.style.top = tp + "px"; $("pBody").style.setProperty("--hudh", (tp + hud.offsetHeight + 4) + "px"); }
+    const hud = $("hud"), hb = document.querySelector(".appbar"); if (hud && hb) { const ts = $("tStrip"), sw = $("soloW"), tp = Math.max(0, hb.getBoundingClientRect().height) + (sw && !sw.hidden ? sw.offsetHeight + 8 : 0) + (ts && !ts.hidden ? ts.offsetHeight + 6 : 0); hud.style.top = tp + "px"; $("pBody").style.setProperty("--hudh", (tp + hud.offsetHeight + 4) + "px"); }
     if (focus && $(focus)) $(focus).focus(); scrollTo(0, keepScroll); const cl = $("chatList"); if (cl) cl.scrollTop = cl.scrollHeight;
   };
   $("pBody").oninput = e => {
@@ -5917,6 +6066,7 @@ function player(code){
     if (e.target.id === "recOn") { await recToggle(ST.S); ui.lastKey = ""; paint(ST.S); }
     if (e.target.id === "ttsOn") { try { localStorage.setItem("sim2-tts", e.target.checked ? "1" : "0"); } catch (x) {} if (e.target.checked) speak("教師的回覆會用語音念出來"); }
   };
+  $("pBody").addEventListener("focusin", e => { if (e.target.matches("input:not([type=checkbox]):not([type=range]),textarea")) document.body.classList.add("typing"); }); $("pBody").addEventListener("focusout", () => document.body.classList.remove("typing"));
   $("pBody").onkeydown = e => { if (e.key === "Enter" && e.target.id === "chatX") { e.preventDefault(); const b = $("pBody").querySelector("[data-chat]"); b && b.click(); } };
   $("pBody").onclick = async e => {
     if (await fClick(e, ST.S, ui, () => { ui.lastKey = ""; paint(ST.S); })) return;
@@ -5936,7 +6086,7 @@ function player(code){
     if (ST.S && ST.S.status !== "run" && role !== "T" && e.target.closest("[data-a]")) return toast(ST.S.status === "wait" ? "還沒開始，等主持人按「開始演練」" : "演練已結束", true);
     await P.click(e, ST.S, ui, () => { ui.lastKey = ""; paint(ST.S); });
   };
-  startRoom(code, S => { coachPaint(); const h = soloBarHTML(S); if ($("soloBar") && $("soloBar")._h !== h) { $("soloBar").innerHTML = h; $("soloBar")._h = h; } }, paint);
+  startRoom(code, S => { coachPaint(); const h = soloBarHTML(S); if ($("soloBar") && $("soloBar")._h !== h) { $("soloBar").innerHTML = h; $("soloBar")._h = h; } soloWatch(S); }, paint);
 }
 /* 輪流壓胸：每支手機都有「我接手壓胸」，兩分鐘到會閃 */
 function compBar(S, role){
@@ -6013,7 +6163,8 @@ const PANELS = {
       const cj = e.target.closest("[data-cj]"); if (cj) { ui.cj = +cj.dataset.cj; return re(); }
       const zn = e.target.closest("[data-zone]"); if (zn) { ui.zone = zn.dataset.zone; return re(); }
       const vc = e.target.closest("[data-vcmd]"); if (vc) { if (S.status !== "run") return toast("演練還沒開始", true);
-        return dictate("cmdX", vc, async x => { const c = parseCmd(x); if (!c) { ui.lastKey = ""; return toast("聽不出是給誰的指令，已放進輸入框：選好角色再按「送出」"); }
+        return dictate("cmdX", vc, async x => { if (SOLO()) { ui.lastKey = ""; const L = soloCmds(x); if (!L.length) return toast(SOLO_EG, true); for (const c of L) await act(c); if ($("cmdX")) $("cmdX").value = ""; return; }
+          const c = parseCmd(x); if (!c) { ui.lastKey = ""; return toast("聽不出是給誰的指令，已放進輸入框：選好角色再按「送出」"); }
           ui.to = c.to; if (await act(Object.assign({ type: "cmd", x: x.slice(0, 50) }, c))) { $("cmdX") && ($("cmdX").value = ""); toast(`已下指令給「${ROLES[c.to][0]}」：${x}`); } }); }
       const wh = e.target.closest("[data-who]"); if (wh) { ui.who = wh.dataset.who; re(); setTimeout(() => $("askX") && $("askX").focus(), 50); return; }
       const ht = e.target.closest("[data-ht]"); if (ht) return act({ type: "ht", k: ht.dataset.ht, on: !S.ht[ht.dataset.ht] });
@@ -6023,6 +6174,7 @@ const PANELS = {
           if (await act({ type: "ask", k })) { $("askX") && ($("askX").value = ""); toast("已送出評估：" + ASK_BY[k][1]); } }); }
       const f = e.target.closest("[data-free]"); if (f) { const k = f.dataset.free, inp = $(k + "X"), x = inp.value.trim(); if (!x) return toast("先打字再送出", true);
         if (S.status !== "run") return toast("演練還沒開始", true);
+        if (k === "cmd" && SOLO()) { const L = soloCmds(x); if (!L.length) return toast(SOLO_EG, true); inp.value = ""; for (const c of L) await act(c); return; }
         const ak = k === "ask" ? matchAsk(x) : "";
         const ok = await act(k === "cmd" ? { type: "cmd", to: ui.to || "C", g: "", x } : k === "ask" ? (ak && !ui.who ? { type: "ask", k: ak } : { type: "ask", k: "free", x, who: ui.who || "" }) : { type: "say", x }); if (ok && $(k + "X")) $(k + "X").value = ""; return; }
       const [a] = A_(e); if (a) await act(a);
