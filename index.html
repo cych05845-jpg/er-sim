@@ -2068,6 +2068,43 @@ details.scenep summary{cursor:pointer;font-weight:800}
 .solobar.run{padding:8px 14px;flex-wrap:nowrap}.solobar.run .btn{padding:8px 14px;min-height:44px;margin:0;white-space:nowrap}
 @media (max-height:480px){.solow #nWard,.solow .nwbt,.solow .nlog li:first-child:not(:last-child){display:none}}
 .sosave{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.6;width:100%}.sosave.ok{background:#E3F5EA;color:#14532D}.sosave.no{background:#FFF3D6;color:#6B4300}
+/* ===== 單人練習一頁式 ===== */
+body.cock{overflow:hidden}body.cock .appbar,body.cock #view>.me,body.cock #soloBar,body.cock #coachBox{display:none!important}
+body.cock #view{position:fixed;inset:0;z-index:60;height:100dvh;max-width:none;margin:0;padding:0;gap:0;zoom:1;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr);animation:none;transform:none}
+body.cock .panel.solow{position:static;border:0;border-radius:0;margin:0;background:#14202B;display:grid;grid-template-rows:auto auto auto auto;box-shadow:none}
+.kph{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;color:#fff;background:#14202B;min-height:44px}.kph b{font-size:15px;white-space:nowrap}.kph small{color:#A9BAC6;font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kph button{font:inherit;font-size:14px;font-weight:800;min-height:36px;padding:4px 14px;border-radius:99px;border:1.5px solid #5D7383;background:transparent;color:#fff;cursor:pointer}.kph button.sure{background:#C63D2F;border-color:#C63D2F}
+.kpst{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);height:clamp(150px,27dvh,400px);gap:2px;background:#000}.kpst.as{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 46px;height:clamp(210px,36dvh,470px)}
+.kpl{position:relative;min-width:0;min-height:0;overflow:hidden;background:#EAF0F3}.kpm{min-width:0;min-height:0}
+body.cock #nWard{height:100%}body.cock #nWard .w3stage.mini{height:100%;min-height:0;border-radius:0;padding:0;border:0}body.cock .solow .nwbt{top:auto;bottom:6px;right:6px;gap:4px}body.cock .solow .nwbt button{min-width:36px;min-height:36px;padding:2px 6px;font-size:14px}.kpst.as .nwbt{display:none!important}
+.solow.flat .kpst{grid-template-columns:auto minmax(0,1fr)}body.cock .solow.flat .nwbt{position:static;flex-direction:column;padding:6px;justify-content:flex-start}
+body.cock .nlog{padding:5px 10px 6px;gap:3px;font-size:14px}body.cock .nlog li:first-child:not(:last-child){opacity:.72}
+.rmon{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;background:#04090B;color:#E6F4EE;border:3px solid #2A3641;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #000}
+.rmw{position:relative;min-width:0;min-height:0}.rmcv{position:absolute;inset:0;width:100%;height:100%}.rmw i{position:absolute;left:4px;font-style:normal;font-size:10px;font-weight:700;opacity:.8}.rmw .r1{top:2px;color:#3DF08E}.rmw .r2{top:45%;color:#4FD2FF}.rmw .r3{top:75%;color:#FFD24A}
+.rmon .rmv{display:grid;grid-template-columns:1fr;gap:0;align-content:space-around;padding:0 6px 0 4px;min-width:54px}.rmon .rmv span{background:none;padding:0;border-radius:0;text-align:right;line-height:1.05}.rmon .rmv small{font-size:10px;line-height:1.1}.rmon .rmv b{font-size:20px;font-weight:700}.rmon .rmv .g{font-size:26px}.rmon .rmv .r{font-size:15px}
+.rmsg{grid-column:1/-1;font-size:12.5px;font-weight:800;line-height:1.3;padding:3px 6px;background:#0C1A20;color:#7FF0B4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmon.off .rmsg{color:#FFD84D}.rmon.al{border-color:#8E2A20}.rmon.al .rmv .g{animation:rmal 1s steps(2) infinite}@keyframes rmal{50%{opacity:.25}}
+.kpst.as .rmon{grid-template-rows:minmax(0,1fr)}.kpst.as .rmsg,.kpst.as .rmw .r2,.kpst.as .rmw .r3{display:none}.kpst.as .rmv{grid-template-columns:repeat(4,auto);gap:12px;align-items:center}.kpst.as .rmon .rmv b,.kpst.as .rmon .rmv .g{font-size:17px}
+.nsp{position:absolute;inset:0;pointer-events:none}.nsp[hidden]{display:none}.nsp svg{position:absolute;inset:0;width:100%;height:100%}.nsp path{stroke:#22506B;stroke-width:1.6;fill:none}.nsp path.on{stroke:#6650C0;stroke-width:3}.nsp circle{fill:#fff;stroke:#22506B;stroke-width:2}.nsp circle.on{fill:#6650C0;stroke:#fff}
+.nsp>div{position:absolute;left:5px;right:5px;display:flex;justify-content:space-between;gap:4px}.nsp .up{top:5px}.nsp .dn{bottom:5px}.nsp button{pointer-events:auto;font:inherit;font-size:14px;font-weight:800;min-height:40px;padding:2px 9px;border-radius:11px;border:1.6px solid #22506B;background:rgba(255,255,255,.95);color:#16303F;cursor:pointer;white-space:nowrap}.nsp button.done{background:#D9F2E4;border-color:#2C8A63}.nsp button.done::before{content:"✓ "}.nsp button.sel{background:#6650C0;border-color:#6650C0;color:#fff}
+body.cock #pBody{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 10px;display:flex;flex-direction:column;min-height:0}body.cock #pBody>*{flex:none}
+body.cock .hud{margin:0 -10px;padding:0 10px;z-index:22}body.cock .hud .guideb{margin-top:6px;padding:4px 8px 4px 10px;border-radius:12px}body.cock .hud .guideb small,body.cock .guideb.ok{display:none}body.cock .hud .guideb em{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cock #pBody .tabs2{position:sticky;top:var(--hudh,0px);z-index:21;margin:0 -10px;padding:7px 10px;background:var(--bg);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;overflow:visible}body.cock .tabs2 button{padding:9px 2px;font-size:15px;min-height:44px;overflow:hidden;text-overflow:ellipsis}
+.kpbody{padding:2px 0 8px;flex:1 0 auto!important}.kprole{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:8px}.kprole button{position:relative;font:inherit;font-size:14.5px;font-weight:800;min-height:42px;padding:2px;border-radius:11px;border:1.5px solid color-mix(in oklab,var(--rc,#334155) 55%,var(--line));background:var(--surface);color:var(--ink);cursor:pointer}.kprole button.on{background:var(--rc,#6650C0);color:#fff;border-color:var(--rc,#6650C0)}.kprole i{position:absolute;right:-3px;top:-6px;min-width:19px;height:19px;border-radius:99px;background:#FFD84D;color:#1D1A05;font-style:normal;font-size:12px;line-height:19px}
+.kpg{gap:6px}.kpg .abtn{min-height:46px;padding:5px 8px;font-size:15px}.kpg .abtn small{font-size:12px}.kpg .abtn.on{background:#6650C0;color:#fff;border-color:#6650C0}.kpshock{margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px}.kpshock .sseg{margin:0;gap:4px;flex-wrap:nowrap}.kpshock .sseg button{padding:6px 10px;min-height:44px;font-size:14px;white-space:nowrap}.kpshock .chips{margin:0;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}.kpshock .chips button{flex:none;min-height:44px;padding:4px 12px}.kpshock>.abtn{grid-column:1/-1;min-height:48px}.kprole>.guide::before{display:none}
+.kpbody .cmdlist{margin:9px 0 0}.kpsub{display:flex;gap:4px;margin-bottom:8px;border-bottom:1.5px solid var(--line)}.kpsub button{flex:1;font:inherit;font-size:14.5px;font-weight:800;min-height:40px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-2);cursor:pointer;padding:2px}.kpsub button.on{color:var(--ink);border-bottom-color:#6650C0}
+.kplast{margin-bottom:8px;border:1.5px solid #3BA776;border-radius:12px;background:var(--surface);padding:7px 10px;font-size:15px;line-height:1.5}.kplast .askrow{border:0;padding:0;margin:0;background:none}.kplast small{color:var(--ink-2)}.kphint{font-size:15px;padding:8px 2px}
+.kpbar{position:sticky;bottom:0;z-index:20;display:flex;gap:6px;margin:0 -10px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.kpbar input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);color:var(--ink)}.kpbar .btn{flex:none;margin:0;padding:8px 12px;min-height:44px;white-space:nowrap;font-size:15px}.kpbar .say{background:#1D74A0}
+body.cock.typing .kpst{display:none}
+@media (max-height:480px){body.cock:not(.typing) .solow #nWard{display:block}body.cock:not(.typing) .solow .nwbt{display:flex}}
+@media (max-height:700px){body.cock .nlog li:first-child:not(:last-child){display:none}.kpst{height:clamp(130px,25dvh,300px)}}
+/* 橫放或電腦：左邊看現場，右邊按頁籤 */
+@media (orientation:landscape) and (min-width:640px){
+  body.cock #view{grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr)!important;grid-template-rows:minmax(0,1fr)}body.cock #view>.note{grid-column:1/-1}
+  body.cock .panel.solow{height:100dvh;grid-template-rows:auto auto minmax(0,1fr) auto}.kpst,.kpst.as{height:auto;min-height:0}
+  body.cock.typing .kpst{display:grid}body.cock.typing .solow #nWard,body.cock.typing .solow .nwbt{display:revert}
+}
+@media (orientation:landscape) and (min-width:640px) and (min-height:561px){.kpst:not(.as){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}.kpst:not(.as) .rmon .rmv{grid-template-columns:auto auto;gap:2px 18px;min-width:150px;padding-right:12px}.kpst:not(.as) .rmon .rmv b{font-size:30px}.kpst:not(.as) .rmon .rmv .g{font-size:40px}.kpst:not(.as) .rmon .rmv .r{font-size:24px}.rmsg{font-size:14px}body.cock .solow .nwbt button{min-width:40px;min-height:40px}}
+@media (orientation:landscape) and (max-height:560px){.kph{min-height:36px;padding-block:2px}.kph button{min-height:32px}.tmrow b{font-size:19px}.tmrow>div{padding:2px 6px 3px}.nsp button{min-height:34px;padding:1px 7px;font-size:13px}}
+@media (orientation:portrait) and (min-width:640px){.rmon .rmv b{font-size:28px}.rmon .rmv .g{font-size:36px}.rmon .rmv .r{font-size:21px}.rmon .rmv small{font-size:12px}.nsp button{font-size:16px;padding:2px 16px}.kpg .abtn{min-height:52px}.kpg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .w3load{padding:40px;text-align:center;color:#667}.w3tip{color:#778;display:block;margin-top:6px}
 .solobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #6650C0;background:#F4F1FF}.solobar small{display:block;color:#5B5480;margin-top:2px}
 .btn.solo{background:linear-gradient(135deg,#6650C0,#8E7CC3);color:#fff;margin-top:8px}
@@ -3122,6 +3159,7 @@ const WARD = (() => {
     /* 躺平：手放身側、腿伸直；病人袍上的花紋 */
     P.armL.sh.rotation.z = .08; P.armR.sh.rotation.z = -.08;
     const dots = new T.Group(); for (let i = 0; i < 10; i++) { const d = new T.Mesh(new T.CircleGeometry(.014, 6), M(0xFFFFFF)); const a = i * 2.4; d.position.set(Math.sin(a) * .12, .08 + (i % 5) * .09, .133); dots.add(d); } P.spine.add(dots);
+    P.head.children.forEach(k => { if (k.geometry && k.geometry.parameters && k.geometry.parameters.radius === .012) { k.scale.set(1.7, .28, .5); } });
     /* 胸前的貼片、導程、氣管內管、面罩、IV 部位、IO 部位 */
     const g = P.gear = {};
     g.pads = new T.Group(); const pd = (x, y) => { const k = box(.1, .13, .008, 0xF1F1F1, x, y, .14); k.add(box(.08, .11, .004, 0xD94A3A, 0, 0, .004)); g.pads.add(k); };
@@ -3273,7 +3311,22 @@ const WARD = (() => {
     if (cam.fov !== 50) { cam.fov = 50; cam.updateProjectionMatrix(); }
     cam.position.copy(simW(dc[0], dc[1], dc[2])); cam.lookAt(simW(dc[3], dc[4], dc[5]));
   }
+  /* 評估身體：只看病人，部位用線拉出來變成按鈕 */
+  let bodyV = false, spK = "";
+  const SPOT_AT = { head: () => [pat.head, 0, .02, .1], neck: () => [pat.neck, 0, .02, .05], chR: () => [pat.spine, -.09, .4, .13], chL: () => [pat.spine, .1, .4, .13], heart: () => [pat.spine, .04, .3, .13], abd: () => [pat.spine, 0, .1, .11], armR: () => [pat.armR.el, 0, -.1, .04], armL: () => [pat.armL.el, 0, -.1, .04], legR: () => [pat.legR.hip, 0, -.2, .07], legL: () => [pat.legL.hip, 0, -.2, .07] };
+  function bodyCam(){
+    const d = 2.35, f = Math.max(17, Math.min(64, 2 * Math.atan(1.13 / (d * Math.max(.6, cam.aspect))) * 180 / Math.PI)); if (Math.abs(cam.fov - f) > .1) { cam.fov = f; cam.updateProjectionMatrix(); }
+    const tg = [-.12, 3.05, .62, -.12, .84, -.02]; if (!dc) dc = tg.slice(); for (let i = 0; i < 6; i++) dc[i] += (tg[i] - dc[i]) * .16;
+    cam.position.copy(simW(dc[0], dc[1], dc[2])); cam.lookAt(simW(dc[3], dc[4], dc[5]));
+  }
+  function spots(){
+    const h = document.getElementById("nSpot"); if (!h || h.hidden) return; const W0 = h.clientWidth, H0 = h.clientHeight, v = new T.Vector3(); let L = "", K = "";
+    h.querySelectorAll("[data-zone]").forEach(b => { const q = SPOT_AT[b.dataset.zone]; if (!q) return; const [o, x, y, z] = q(); o.updateWorldMatrix(true, false); v.set(x, y, z); o.localToWorld(v); v.project(cam); const px = (v.x + 1) / 2 * W0, py = (1 - v.y) / 2 * H0, up = b.parentElement.classList.contains("up"), bx = b.offsetLeft + b.offsetWidth / 2 + b.parentElement.offsetLeft, by = b.parentElement.offsetTop + (up ? b.offsetHeight : 0), on = b.classList.contains("sel");
+      K += px.toFixed(0) + "," + py.toFixed(0) + "," + bx.toFixed(0) + (on ? "s" : "") + ";"; L += `<path d="M${bx.toFixed(1)} ${by.toFixed(1)} L${px.toFixed(1)} ${py.toFixed(1)}" class="${on ? "on" : ""}"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${on ? 7 : 4.5}" class="${on ? "on" : ""}"/>`; });
+    if (K !== spK) { spK = K; h.querySelector("svg").innerHTML = L; }
+  }
   function placeCam(){
+    if (bodyV && sim) return bodyCam();
     if (view === "auto" && sim) return direct();
     if (fp && sim) { const e = simW(POS.L[0] - .05, 1.6, POS.L[1]), t = simW(-.25, .85, 0); cam.position.copy(e); cam.lookAt(t); cam.fov = 62; cam.updateProjectionMatrix(); return; }
     if (cam.fov !== 45) { cam.fov = 45; cam.updateProjectionMatrix(); }
@@ -3314,7 +3367,7 @@ const WARD = (() => {
     /* 隊員動作 */
     const seated = ROLE_ORDER.filter(k => S.seats && S.seats[k]), showAll = !seated.length;
     const k = .14;
-    for (const r of ROLE_ORDER) { const P = people[r]; P.root.visible = (showAll || seated.includes(r)) && !((fp || view === "auto") && r === "L"); if (!P.root.visible) continue;
+    for (const r of ROLE_ORDER) { const P = people[r]; P.root.visible = !bodyV && (showAll || seated.includes(r)) && !((fp || view === "auto") && r === "L"); if (!P.root.visible) continue;
       let ps = "stand", ex = null;
       if (r === "C") { if (cpr) { ps = "cpr"; ex = { sp: .62 + comp * .1, hy: -.02 - comp * .05 }; } else if (arrest && run) ps = "hands"; }
       else if (r === "A") { if (bagOn && run) { ps = "bvm"; const sq = ((t % (ett ? 6 : 6)) < .7) ? 1 : 0; ex = { lex: -.55 - sq * .35, rex: -.55 - sq * .35 }; } }
@@ -3357,7 +3410,7 @@ const WARD = (() => {
     gear.drugPop.visible = false;
     for (let i = POPS.length - 1; i >= 0; i--) { const o = POPS[i], a = (performance.now() - o.t) / 4600; if (a >= 1) { sim.remove(o.sp); POPS.splice(i, 1); continue; } o.sp.position.y = o.y + a * .3; o.sp.material.opacity = Math.min(1, (1 - a) * 2.2); }
     /* 監視器畫面：複製大面板監視器 */
-    const src = document.querySelector("#bMon canvas.moncv") || document.querySelector("#pBody canvas.moncv"); const gx = monCv.getContext("2d");
+    const src = document.querySelector("#nMon canvas") || document.querySelector("#bMon canvas.moncv") || document.querySelector("#pBody canvas.moncv"); const gx = monCv.getContext("2d");
     gx.fillStyle = "#05090C"; gx.fillRect(0, 0, monCv.width, monCv.height);
     if (src && src.width && S.monitor) { try { gx.drawImage(src, 0, 0, monCv.width, monCv.height); } catch (e) {} }
     else { gx.fillStyle = "#3A4A55"; gx.font = "28px system-ui"; gx.textAlign = "center"; gx.fillText(S.monitor ? "" : "監視器未接", monCv.width / 2, monCv.height / 2); }
@@ -3365,7 +3418,8 @@ const WARD = (() => {
     const dg = defTex.cv.getContext("2d"); dg.fillStyle = "#0B1A12"; dg.fillRect(0, 0, 128, 80); dg.fillStyle = sAge < 1500 ? "#FFE066" : "#5BE38B"; dg.font = "bold 22px system-ui"; dg.textAlign = "center";
     dg.fillText(sAge < 1500 ? "⚡ SHOCK" : S.defib && S.defib.charged ? `充電 ${S.defib.j}J` : `${S.defib ? S.defib.j : 200}J ${S.defib && S.defib.sync ? "SYNC" : ""}`, 64, 48); defTex.t.needsUpdate = true;
     if (auto && !fp) orb.th += .0025;
-    placeCam(); R.render(scene, cam);
+    if (bodyV) { gear.bvm.visible = false; gear.pole.visible = false; } else gear.pole.visible = true;
+    placeCam(); R.render(scene, cam); if (bodyV) spots();
     raf = requestAnimationFrame(frame);
   }
   const PIN = { bvm: "BVM 給氧", suction: "抽痰完成", etco2: "ETCO₂ 已接上", sga: "i-gel 已放置", opa: "口咽已放置", npa: "鼻咽已放置" };
@@ -3405,7 +3459,7 @@ const WARD = (() => {
       if (a) { auto = !auto; a.classList.toggle("on", auto); kick(); }
       if (b) { LS("sim2-3dbed", b.dataset.wbed); el.querySelectorAll("[data-wbed]").forEach(x => x.classList.toggle("on", x === b)); ward.userData.others.forEach(([n, k]) => k.visible = n !== b.dataset.wbed);
         buildSim(b.dataset.wbed); pat.root.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xE6BFA0) { o.material = o.material.clone(); o.material.userData.skin = 1; } }); kick(); } };
-    const fit = () => { const w = stage.clientWidth || 800, h = mini ? Math.round(Math.min(Math.max(Math.min(170, window.innerHeight * .36), window.innerHeight * .24), w * .72)) : Math.round(Math.min(window.innerHeight * .72, w * .58)); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); kick(); };
+    const fit = () => { const w = stage.clientWidth || 800, h = mini && document.body.classList.contains("cock") ? Math.max(90, stage.clientHeight) : mini ? Math.round(Math.min(Math.max(Math.min(170, window.innerHeight * .36), window.innerHeight * .24), w * .72)) : Math.round(Math.min(window.innerHeight * .72, w * .58)); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); kick(); };
     new ResizeObserver(fit).observe(stage); fit();
     new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(stage);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
@@ -3418,6 +3472,8 @@ const WARD = (() => {
     stop(){ on = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     update(s){ S = s; if (sim && s) news(s); kick(); },
     next(){ const V = ["auto", "head", "top", "side"], k = V[(V.indexOf(view) + 1) % V.length]; if (k === "auto") { view = k; fp = false; dc = null; kick(); } else { const o = LS("sim2-3dview"); setView(k); if (o) LS("sim2-3dview", o); } return { auto: "自動跟拍", head: "床頭", top: "俯視", side: "床邊" }[k]; },
+    body(v){ if (bodyV === !!v) return; bodyV = !!v; spK = ""; if (!v) { dc = null; } kick(); },
+    ready: () => !!sim && on,
     host: () => on ? el : null
   };
 })();
@@ -5409,6 +5465,7 @@ function guideMark(root, g){
   if (g.a) el = [...root.querySelectorAll("[data-a]")].find(b => { try { const a = JSON.parse(b.dataset.a); return Object.keys(g.a).every(k => a[k] === g.a[k]); } catch (e) { return false; } });
   if (!el && g.a && g.a.sync !== undefined) el = root.querySelector(`[data-sync="${g.a.sync}"]`);
   if (!el && g.sec === "call") el = root.querySelector(".callgrid");
+  if (!el && g.to && document.body.classList.contains("cock")) el = root.querySelector(`.kprole [data-to="${g.to}"]`);
   if (!el && g.tab) el = root.querySelector(`[data-tab="${g.tab}"]`);
   if (!el && g.a && g.a.type === "o2") el = root.querySelector("[data-o2go], .o2go, [data-a*='\"o2\"']");
   if (el) el.classList.add("guide");
@@ -5434,7 +5491,7 @@ function reasonHint(S){
 }
 
 /* ================= 共用小工具 ================= */
-const SIM_VER = "2026.12.30-a";
+const SIM_VER = "2026.12.30-b";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -5467,7 +5524,7 @@ function armed(btn){ const k = armKey(btn);
 
 /* ================= 房間同步 ================= */
 const ST = { code: "", meta: null, events: [], S: null, poll: 0, tick: 0, off: 0, gone: false, paintFns: [] };
-function stopRoom(){ clearInterval(ST.poll); clearInterval(ST.tick); ST.poll = ST.tick = 0; ST.paintFns = []; document.body.classList.remove("solo1", "typing"); }
+function stopRoom(){ clearInterval(ST.poll); clearInterval(ST.tick); ST.poll = ST.tick = 0; ST.paintFns = []; document.body.classList.remove("solo1", "typing", "cock"); }
 /* 拉新事件：同一時間只拉一次。拉的時候又有人要拉，就排在這次之後再拉一次；
    等的人只等「下一次」，不會因為每秒同步一直插進來而永遠等不到（連線慢於 1 秒時會發生） */
 async function pull(){
@@ -5619,6 +5676,25 @@ function monitorHTML(S, opt = {}){
   return `<div class="mon ${opt.small ? "sm" : ""}"><canvas class="moncv" aria-label="監視器" ${opt.teacher ? "data-teacher=1" : ""}></canvas><div class="monlab ${!S.monitor ? "off" : ""}">${esc(label)}</div>
     <div class="monv" ${opt.teacher ? "data-t=1" : ""}><span><small>HR</small><b class="g" data-vk="hr">${v.hr}</b></span><span><small>SpO₂</small><b class="c" data-vk="spo2">${v.spo2}</b></span><span><small>BP</small><b class="r" data-vk="bp">${v.bp}</b></span><span><small>ETCO₂</small><b class="y" data-vk="et">${v.et}</b></span>${opt.small ? "" : `<span><small>RR</small><b class="w" data-vk="rr">${v.rr}</b></span>`}</div></div>`;
 }
+const realMonHTML = () => `<div class="rmon"><div class="rmw"><canvas class="rmcv" aria-label="生理監視器"></canvas><i class="r1">II</i><i class="r2">Pleth</i><i class="r3">CO₂</i></div>
+  <div class="monv rmv"><span><small>HR</small><b class="g" data-vk="hr">—</b></span><span><small>SpO₂</small><b class="c" data-vk="spo2">—</b></span><span><small>ETCO₂</small><b class="y" data-vk="et">—</b></span><span><small>NIBP</small><b class="r" data-vk="bp">—</b></span></div><div class="rmsg" id="rmMsg"></div></div>`;
+function realMon(cv){
+  const c = cv.getContext("2d"), BG = "#04090B"; let last = 0, x = 0, t = 0, py = [null, null, null], W = 0, H = 0;
+  const wave = (k, S, t) => { const v = S.vit || {}, hr = v.hr || RHY[S.rhythm][2] || 60, cp = S.cpr ? Math.sin(t * 2 * Math.PI * 110 / 60) : 0;
+    if (!S.monitor) return 0;
+    if (k === 0) { let y = waveAt(S.rhythm, t, v.hr || RHY[S.rhythm][2]); if (S.cpr) y = y * .35 + cp * .75 + Math.sin(t * 9) * .08; return y; }
+    if (k === 1) { if (S.cpr) return Math.max(0, cp) * .5 - .25; if (!S.pulse) return Math.sin(t * 5) * .02 - .3; const p = (t * hr / 60) % 1; return (p < .16 ? Math.sin(p / .16 * Math.PI / 2) : Math.exp(-(p - .16) * 4.2) + (p > .38 && p < .56 ? Math.sin((p - .38) / .18 * Math.PI) * .13 : 0)) * 1.1 - .5; }
+    if (!S.etco2On) return -.5; const q = (t % 5) / 5, a = Math.min(1, (v.etco2 || 0) / 45); return (q < .06 ? q / .06 : q < .4 ? 1 : q < .46 ? 1 - (q - .4) / .06 : 0) * a - .5; };
+  const step = ts => { if (!cv.isConnected) return; requestAnimationFrame(step); const S = ST.S; if (!S || !cv.offsetWidth) return; const D = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.offsetWidth * D), h = Math.round(cv.offsetHeight * D);
+    if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; c.fillStyle = BG; c.fillRect(0, 0, W, H); x = 0; py = [null, null, null]; }
+    const n = H / D < 80 ? 1 : 3, dt = last ? Math.min(.05, (ts - last) / 1000) : .016; last = ts; const sp = Math.max(60, W / (n === 1 ? 5 : 4)), COL = ["#3DF08E", "#4FD2FF", "#FFD24A"];
+    for (let k = 0; k < Math.max(1, Math.round(dt * sp)); k++) { t += 1 / sp; x = (x + 1) % W; c.fillStyle = BG; c.fillRect(x, 0, 9 * D, H);
+      for (let i = 0; i < n; i++) { const lane = n === 1 ? [0, H] : [[0, H * .44], [H * .44, H * .3], [H * .74, H * .26]][i], y = lane[0] + lane[1] / 2 - wave(i, S, t) * lane[1] * (i ? .62 : .4);
+        if (py[i] !== null && x > 0) { c.strokeStyle = S.monitor ? COL[i] : "#1F3B33"; c.lineWidth = 1.8 * D; c.beginPath(); c.moveTo(x - 1, py[i]); c.lineTo(x, y); c.stroke(); } py[i] = y; } } };
+  requestAnimationFrame(step);
+}
+/* 單人練習、演練中、Leader：用一頁式畫面 */
+const cockOn = (S, role) => SOLO() && role === "L" && !!S && S.status === "run";
 function mountMonitors(root){ (root || document).querySelectorAll(".moncv:not([data-on])").forEach(cv => { cv.dataset.on = 1; monitorMount(cv, () => ST.S); }); }
 
 /* ================= 聲音：嗶聲＋中文播報＋教師語音 ================= */
@@ -5938,12 +6014,15 @@ const NL = { seen: null, code: "" };
 /* 單人頁：3D 現場＋最近三句對話 */
 function soloWatch(S){
   const box = $("soloW"); if (!box) return; const show = SOLO() && ST.seat && ST.seat.role === "L" && S.status === "run";
-  document.body.classList.toggle("solo1", !!(SOLO() && ST.seat && ST.seat.role === "L" && S.status !== "end")); if (box.hidden === show) box.hidden = !show; if (!show) { if (WARD.host() && box.contains(WARD.host())) WARD.stop(); return; }
+  document.body.classList.toggle("solo1", !!(SOLO() && ST.seat && ST.seat.role === "L" && S.status !== "end")); document.body.classList.toggle("cock", show); if (!show && ST.ckWas) { ST.ckWas = 0; scrollTo(0, 0); } if (show) ST.ckWas = 1; if (box.hidden === show) box.hidden = !show; if (!show) { if (WARD.host() && box.contains(WARD.host())) WARD.stop(); return; }
   const ab = document.querySelector(".appbar"); if (ab) box.style.top = Math.max(0, ab.getBoundingClientRect().height) + 4 + "px";
-  if (!box.firstElementChild) { box.innerHTML = tmRowHTML() + `<div id="nWard"></div><div class="nwbt"><button data-ntg="v"></button><button data-ntg="w" aria-label="換角度" title="換角度">🎥</button><button data-ntg="d"></button></div><ol class="nlog" id="nLog" aria-live="polite"></ol>`; paintTimers(S);
+  if (!box.firstElementChild) { box.innerHTML = `<div class="kph"><b>🧍 單人練習・Leader</b><small>按結束才會存紀錄</small><button data-ckend>結束演練</button></div>` + tmRowHTML() + `<div class="kpst"><div class="kpl"><div id="nWard"></div><div class="nsp" id="nSpot" hidden></div><div class="nwbt"><button data-ntg="v"></button><button data-ntg="w" aria-label="換角度" title="換角度">🎥</button><button data-ntg="d"></button></div></div><div class="kpm" id="nMon">${realMonHTML()}</div></div><ol class="nlog" id="nLog" aria-live="polite"></ol>`; realMon(box.querySelector(".rmcv")); paintTimers(S);
     const lab = () => { const bv = box.querySelector("[data-ntg=v]"), bd = box.querySelector("[data-ntg=d]"); bv.textContent = ntts() ? "🔊" : "🔇"; bv.setAttribute("aria-label", ntts() ? "隊友聲音：開" : "隊友聲音：關"); bv.title = bv.getAttribute("aria-label"); bd.textContent = n3d() ? "✕" : "🎬 看 3D 現場"; bd.setAttribute("aria-label", n3d() ? "收起 3D" : "看 3D 現場"); box.querySelector("[data-ntg=w]").hidden = !n3d(); box.classList.toggle("flat", !n3d()); $("nWard").hidden = !n3d(); if (n3d()) { WARD.mount($("nWard"), { mini: true }); } else WARD.stop(); };
-    box.onclick = e => { const b = e.target.closest("[data-ntg]"); if (!b) return; if (b.dataset.ntg === "w") { toast("鏡頭：" + WARD.next()); return; } const v = b.dataset.ntg === "v"; try { localStorage.setItem(v ? "sim2-ntts" : "sim2-n3d", (v ? ntts() : n3d()) ? "0" : "1"); } catch (x) {} if (v && !ntts()) { NSP.q = []; try { speechSynthesis.cancel(); } catch (x) {} NSP.on = 0; } lab(); if (ST.S) WARD.update(ST.S); }; lab(); }
+    box.onclick = async e => { const zn = e.target.closest("[data-zone]"); if (zn) { ST.setUI && ST.setUI(u => { u.zone = zn.dataset.zone; u.asub = "body"; }); return; }
+      const en = e.target.closest("[data-ckend]"); if (en) { if (!en.classList.contains("sure")) { en.classList.add("sure"); en.textContent = "確定結束？"; setTimeout(() => { en.classList.remove("sure"); en.textContent = "結束演練"; }, 3500); return; } en.disabled = true; en.textContent = "存紀錄中…"; await soloHost({ type: "end" }); en.disabled = false; return; }
+      const b = e.target.closest("[data-ntg]"); if (!b) return; if (b.dataset.ntg === "w") { toast("鏡頭：" + WARD.next()); return; } const v = b.dataset.ntg === "v"; try { localStorage.setItem(v ? "sim2-ntts" : "sim2-n3d", (v ? ntts() : n3d()) ? "0" : "1"); } catch (x) {} if (v && !ntts()) { NSP.q = []; try { speechSynthesis.cancel(); } catch (x) {} NSP.on = 0; } lab(); if (ST.S) WARD.update(ST.S); }; lab(); }
   if (n3d()) WARD.update(S);
+  { const m = $("rmMsg"), ar = !S.pulse && S.rhythm !== "none", x = !S.monitor ? "還沒接監視器：叫電擊手貼貼片" : S.rhythm === "none" ? "等待訊號…" : S.show ? RHY[S.rhythm][0] : S.cpr ? "壓胸中，看不清心律" : "請判讀心律"; if (m && m.textContent !== x) m.textContent = x; m && m.parentElement.classList.toggle("al", ar && S.monitor); m && m.parentElement.classList.toggle("off", !S.monitor); }
   const key = e => (e.cid || e.i) + e.g, L = S.ev.filter(e => ROLES[e.w] && e.sp && !e.quiet && e.g !== "join" && e.g !== "ask");
   if (NL.code !== ST.code || !NL.seen) { NL.code = ST.code; NL.seen = new Set(L.map(key)); }
   L.forEach(e => { const k = key(e); if (NL.seen.has(k)) return; NL.seen.add(k); if (e.w !== "L") npcSpeak(e.w, e.sp); });
@@ -6061,14 +6140,16 @@ function player(code){
     const G = GUIDE_ON() && role !== "T" ? guideFor(S, role) : null;
     const key = JSON.stringify([ui.sec, G && [G.x, G.sec, G.tab, G.wait], GUIDE_ON(), guideAllowed(S)]) + JSON.stringify(ST.meta && ST.meta.game || 0) + fKey(S, ui) + intrKey(S, ui) + (P.key ? P.key(S, ui) : JSON.stringify([S.status, S.ev.length])) + JSON.stringify([S.cpr, S.comp, !!S.arrestAt, S.seats, S.voice]) + (S.status === "end" ? JSON.stringify([S.dstep, S.fbPub, S.fb, S.refl, ui.reedit]) : "");
     if (key === ui.lastKey) return; ui.lastKey = key;
-    const keepScroll = scrollY, focus = document.activeElement && document.activeElement.id, vals = {};
+    const ckN = cockOn(S, role), kb = $("pBody").scrollTop, tk = [ckN, ui.tab, ui.to, ui.asub, ui.hsub].join(); const keepScroll = scrollY, focus = document.activeElement && document.activeElement.id, vals = {};
     $("pBody").querySelectorAll("input[id],textarea[id]").forEach(el => { if (el.type !== "checkbox") vals[el.id] = el.value; });
-    $("pBody").innerHTML = (S.voice ? `<div class="voicewrap"><a class="voicebar2" href="${esc(S.voice)}" target="_blank" rel="noopener">🎧 加入語音室<small>${/line\.me/.test(S.voice) ? "LINE" : /meet\.google/.test(S.voice) ? "Google Meet" : "線上會議"}・線上擬真每個人都加入；同一間的人只留一支開麥克風，避免回音</small></a><a class="boardlink" href="#b-${esc(code)}" target="_blank" rel="noopener">📺 看大面板</a></div>` : "") + recBanner(S) + `<div class="hud" id="hud">${fBarHTML(S)}${S.status === "run" && !SOLO() && (role === "L" || role === "R") ? tmRowHTML() : ""}${guideBarHTML(S, role, G)}</div>` + (S.status === "run" && role !== "T" && role !== "C" && !fHold(S) ? compBar(S, role) : "") + intrHTML(S, role, ui) + resultHTML(S, ST.meta) + (S.status === "end" && role !== "T" ? (fCase(S) && S.fph !== "deb" ? (["team", "judge"].includes(S.fph) ? chatHTML(S, role) : ansHTML(S) + myFbHTML(S, role) + checklistHTML(S, role)) : learnerDebHTML(S, role, ui) + myFbHTML(S, role) + checklistHTML(S, role)) : "") + (fHold(S) && role !== "T" ? recHTML(S, role, ui) : (role !== "T" ? myCmds(S, role) : "") + (P.secs ? (() => { const X = P.secs(S, ui), cur = curSec(S, role, ui); return secNavHTML(S, role, ui, G) + `<div class="secbody" data-cur="${cur}">${X[cur] || ""}</div>`; })() : P.html(S, ui)) + (S.status === "end" ? debriefHTML(S, role === "T") : ""));
+    $("pBody").innerHTML = (S.voice ? `<div class="voicewrap"><a class="voicebar2" href="${esc(S.voice)}" target="_blank" rel="noopener">🎧 加入語音室<small>${/line\.me/.test(S.voice) ? "LINE" : /meet\.google/.test(S.voice) ? "Google Meet" : "線上會議"}・線上擬真每個人都加入；同一間的人只留一支開麥克風，避免回音</small></a><a class="boardlink" href="#b-${esc(code)}" target="_blank" rel="noopener">📺 看大面板</a></div>` : "") + recBanner(S) + `<div class="hud" id="hud">${fBarHTML(S)}${S.status === "run" && !SOLO() && (role === "L" || role === "R") ? tmRowHTML() : ""}${guideBarHTML(S, role, G)}</div>` + (S.status === "run" && role !== "T" && role !== "C" && !fHold(S) && !ckN ? compBar(S, role) : "") + intrHTML(S, role, ui) + resultHTML(S, ST.meta) + (S.status === "end" && role !== "T" ? (fCase(S) && S.fph !== "deb" ? (["team", "judge"].includes(S.fph) ? chatHTML(S, role) : ansHTML(S) + myFbHTML(S, role) + checklistHTML(S, role)) : learnerDebHTML(S, role, ui) + myFbHTML(S, role) + checklistHTML(S, role)) : "") + (fHold(S) && role !== "T" ? recHTML(S, role, ui) : (role !== "T" ? myCmds(S, role) : "") + (P.secs ? (() => { const X = P.secs(S, ui), cur = curSec(S, role, ui); return secNavHTML(S, role, ui, G) + `<div class="secbody" data-cur="${cur}">${X[cur] || ""}</div>`; })() : P.html(S, ui)) + (S.status === "end" ? debriefHTML(S, role === "T") : ""));
     Object.entries(vals).forEach(([id, v]) => { const el = $(id); if (el && v !== undefined && el.dataset.keep !== "0" && (el.tagName !== "TEXTAREA" || ui.edited && ui.edited[id])) el.value = v; });
     mountMonitors($("pBody")); paintTimers(S); reArm(); ui.gEl = guideMark($("pBody"), G && !G.wait ? G : null); ui.G = G && !G.wait ? G : null;
-    const hud = $("hud"), hb = document.querySelector(".appbar"); if (hud && hb) { const ts = $("tStrip"), sw = $("soloW"), tp = Math.max(0, hb.getBoundingClientRect().height) + (sw && !sw.hidden ? sw.offsetHeight + 8 : 0) + (ts && !ts.hidden ? ts.offsetHeight + 6 : 0); hud.style.top = tp + "px"; $("pBody").style.setProperty("--hudh", (tp + hud.offsetHeight + 4) + "px"); }
+    const hud = $("hud"), hb = document.querySelector(".appbar"); if (hud && hb) { const ts = $("tStrip"), sw = $("soloW"), tp = Math.max(0, hb.getBoundingClientRect().height) + (sw && !sw.hidden ? sw.offsetHeight + 8 : 0) + (ts && !ts.hidden ? ts.offsetHeight + 6 : 0); hud.style.top = (ckN ? 0 : tp) + "px"; $("pBody").style.setProperty("--hudh", ((ckN ? 0 : tp + 4) + hud.offsetHeight) + "px"); }
+    if (ckN) { ckSpots(S, ui); $("pBody").scrollTop = ui._tk === tk ? kb : 0; const jo = $("pBody").querySelector(".kpshock .chips .on"); if (jo) jo.parentElement.scrollLeft = jo.offsetLeft - jo.parentElement.offsetLeft - (jo.parentElement.clientWidth - jo.offsetWidth) / 2; } else if (role === "L") WARD.body(false); ui._tk = tk;
     if (focus && $(focus)) $(focus).focus(); scrollTo(0, keepScroll); const cl = $("chatList"); if (cl) cl.scrollTop = cl.scrollHeight;
   };
+  ST.setUI = f => { f(ui); ui.lastKey = ""; ST.S && paint(ST.S); };
   $("pBody").oninput = e => {
     if (e.target.tagName === "TEXTAREA") { ui.edited = ui.edited || {}; ui.edited[e.target.id] = 1; }
     if (e.target.dataset.sl) { const k = e.target.dataset.sl; ui.draft = Object.assign({}, ui.draft || curVit(ST.S, NOW())); ui.draft[k] = +e.target.value; const o = $("slv-" + k); if (o) o.textContent = e.target.value; $("applyBtn") && ($("applyBtn").disabled = false); }
@@ -6146,11 +6227,53 @@ const btn = (a, label, cls = "", extra = "") => `<button class="abtn ${cls}" dat
 const A_ = e => { const b = e.target.closest("[data-a]"); return b ? [JSON.parse(b.dataset.a), b] : [null, null]; };
 function recent(S, role, n = 5){ const list = S.ev.filter(e => e.w === role && !e.hide).slice(-n).reverse(); return list.length ? `<ol class="feed sm">${list.map(e => feedLi(e, S)).join("")}</ol>` : ""; }
 
+/* 一頁式：每個頁籤只放這一步要按的東西 */
+const CK_R = { C: "壓胸", A: "呼吸道", D: "電擊", M: "給藥", R: "紀錄" };
+/* 病人躺著、頭在左邊：畫面上方是病人的左側，下方是右側 */
+const CK_Z = { up: [["head", "頭／瞳孔"], ["chL", "左胸"], ["heart", "心臟"], ["armL", "左手"], ["legL", "左腿"]], dn: [["neck", "頸部"], ["chR", "右胸"], ["armR", "右手"], ["abd", "腹部"], ["legR", "右腿"]] };
+const ckBody = (S, ui) => cockOn(S, "L") && ui.tab === "ask" && (ui.asub || "body") === "body";
+const zoneDone = (S, id) => (BODY_ZONES.find(z => z.id === id) || { items: [] }).items.some(k => S.asks.some(q => q.k === k));
+function ckSpots(S, ui){
+  const h = $("nSpot"), st = $("soloW") && $("soloW").querySelector(".kpst"); if (!h || !st) return; const on = ckBody(S, ui) && n3d(); st.classList.toggle("as", on); h.hidden = !on; WARD.body(on);
+  if (!on) return; const b = ([k, n]) => `<button data-zone="${k}" class="${ui.zone === k ? "sel" : ""} ${zoneDone(S, k) ? "done" : ""}">${n}</button>`, x = `<svg aria-hidden="true"></svg><div class="up">${CK_Z.up.map(b).join("")}</div><div class="dn">${CK_Z.dn.map(b).join("")}</div>`;
+  if (h._h !== x) { h._h = x; h.innerHTML = x; }
+}
+function ckLHTML(S, ui){
+  const tab = ["cmd", "ask", "ht", "rec"].includes(ui.tab) ? ui.tab : "cmd", to = ui.to || "C", used = k => S.asks.some(q => q.k === k) ? "used" : "";
+  const sub = (k, cur, L) => `<div class="kpsub">${L.map(([v, n]) => `<button data-ck="${k}:${v}" class="${cur === v ? "on" : ""}">${n}</button>`).join("")}</div>`;
+  const wait = S.asks.filter(q => !q.reply).length, lastQ = S.asks.slice().reverse().find(q => q.reply);
+  const row = q => `<div class="askrow ${q.reply ? "done" : ""}"><b>${esc(q.label)}</b><span>${q.reply ? esc(q.reply.x || "（語音）") + (q.reply.voice ? ` <button class="mini" data-voice="${esc(q.reply.voice)}">▶ 播放</button>` : "") : "等待回覆…"}</span>${q.reply && q.reply.img ? imgHTML(q.reply.img) : ""}</div>`;
+  let x = "", bar = "";
+  if (tab === "cmd") {
+    x = `<div class="kprole">${["C", "A", "D", "M", "R"].map(k => { const n = S.cmds.filter(c => c.to === k && !c.done).length; return `<button data-to="${k}" class="${to === k ? "on" : ""}" style="--rc:${ROLES[k][2]}">${CK_R[k]}${n ? `<i>${n}</i>` : ""}</button>`; }).join("")}</div>
+      <div class="grid2 kpg" style="--rc:${ROLES[to][2]}">${CMDS[to].map(([g, n]) => btn({ type: "cmd", to, g, x: n }, n)).join("")}</div>
+      ${to === "D" ? (() => { const sy = !!ui.cs, j = ui.cj || 200; return `<div class="kpshock"><div class="sseg two"><button data-cs="0" class="${!sy ? "on" : ""}">非同步</button><button data-cs="1" class="${sy ? "on sync" : ""}">同步</button></div><div class="chips">${JOULES.map(q => `<button data-cj="${q}" class="${j === q ? "on" : ""}">${q} J</button>`).join("")}</div>${btn({ type: "cmd", to: "D", g: "shock", x: `${sy ? "同步" : "非同步"} ${j} J 電擊`, p: { sync: sy, j } }, `⚡ ${sy ? "同步" : "非同步"} ${j} J 電擊`, "big wide")}</div>`; })() : ""}
+      ${S.cmds.length ? `<ol class="cmdlist">${S.cmds.slice(-4).reverse().map(c => `<li class="${c.done ? "done" : c.ack ? "ack" : ""}"><span class="tag" style="--rc:${ROLES[c.to][2]}">${CK_R[c.to] || ROLES[c.to][0]}</span>${esc(c.x)}<em>${c.done ? "✓ 完成" : c.ack ? "執行中" : "等待"}</em></li>`).join("")}</ol>` : ""}`;
+    bar = `<button class="btn say" data-vcmd="1">🎤 用說的</button><input id="cmdX" maxlength="50" placeholder="例如：給 Epi 1 mg"><button class="btn" data-free="cmd">送出</button>`;
+  }
+  if (tab === "ask") {
+    const as = ui.asub || "body", z = BODY_ZONES.find(q => q.id === ui.zone);
+    x = sub("asub", as, [["body", "身體"], ["test", "檢查・病史"], ["who", "問人"], ["rep", `回覆${S.asks.length ? ` ${S.asks.length}` : ""}`]])
+      + (as !== "rep" && (lastQ || wait) ? `<div class="kplast">${wait ? `<small>等待 ${wait} 項回覆…</small>` : ""}${lastQ ? row(lastQ) : ""}</div>` : "")
+      + (as === "body" ? (!n3d() ? `<div class="kprole z">${[...CK_Z.up, ...CK_Z.dn].map(([k, n]) => `<button data-zone="${k}" class="${ui.zone === k ? "on" : ""}">${n}</button>`).join("")}</div>` : "") + (z ? `<div class="label">${esc(z.n)}：要評估什麼？</div><div class="grid2 kpg">${z.items.map(k => btn({ type: "ask", k }, ASK_BY[k][1], used(k))).join("")}</div>` : `<p class="hint kphint">👆 點上面病人的部位，再選要評估什麼。左右是「病人的」左右。</p>`)
+      : as === "test" ? `<div class="grid2 kpg">${["pulse_car", "hx", "med", "look", "lung", "temp", "glu", "abg", "lab", "ekg", "echo", "lus", "ivc"].map(k => btn({ type: "ask", k }, ASK_BY[k][1], used(k))).join("")}</div>`
+      : as === "who" ? `<div class="whos">${Object.entries(WHO).map(([k, w]) => `<button data-who="${k}" class="${ui.who === k ? "on" : ""}">${w[0]} ${w[1]}</button>`).join("")}</div><p class="hint">選一個人，在下面用說的或打字問，AI 會用對方的口吻回答。</p>`
+      : S.asks.length ? `<div class="asks">${S.asks.slice().reverse().map(row).join("")}</div>` : `<p class="hint">還沒有評估。</p>`);
+    const w = as === "who" ? ui.who : "";
+    bar = `<button class="btn say" data-micask="1">🎤 用說的</button><input id="askX" maxlength="60" placeholder="${w ? "問" + WHO[w][1].replace(/^問/, "") + "…" : "例如：聽右胸呼吸音"}"><button class="btn" data-free="ask">送出</button>`;
+  }
+  if (tab === "ht") { const hs = ui.hsub || "ht"; x = sub("hsub", hs, [["ht", `懷疑的病因 5H5T${Object.values(S.ht).filter(Boolean).length ? ` ${Object.values(S.ht).filter(Boolean).length}` : ""}`], ["proc", "處置決策"]])
+      + (hs === "ht" ? `<div class="grid2 kpg">${HT.map(h => `<button class="abtn ${S.ht[h[0]] ? "on" : ""}" data-ht="${h[0]}"><span><small>${h[2]}</small> ${h[1]}</span></button>`).join("")}</div>` : `<div class="grid2 kpg">${PROC.map(p => btn({ type: "proc", k: p[0] }, p[1], S.procs.some(q => q.k === p[0]) ? "used" : "")).join("")}</div>`);
+    bar = `<input id="sayX" maxlength="60" placeholder="對全隊說（例如：大家想一下 5H5T）"><button class="mic" data-mic="sayX" aria-label="語音輸入" title="用說的">🎤</button><button class="btn" data-free="say">說</button>`; }
+  if (tab === "rec") x = recHTML(S, "L", ui);
+  return tabs([["cmd", "下指令"], ["ask", `評估${wait ? " …" : ""}`], ["ht", "找原因"], ...(fCase(S) ? [["rec", "病歷報告"]] : [])], tab) + `<div class="kpbody">${x}</div>` + (bar ? `<div class="kpbar">${bar}</div>` : "");
+}
 const PANELS = {
   /* ---------- Leader ---------- */
   L: {
-    key: (S, ui) => (ui.tab === "ask" ? sceneKey(S) + ui.scOpen : "") + JSON.stringify([ui.who, S.status, S.oral, ui.tab, ui.to, ui.cs, ui.cj, ui.zone, S.cmds.map(c => [c.ack, c.done]), S.asks.map(q => !!q.reply), S.ht, S.procs.length, S.rhythm, S.monitor, S.cpr, S.show, S.vit]),
+    key: (S, ui) => (ui.tab === "ask" ? sceneKey(S) + ui.scOpen : "") + JSON.stringify([cockOn(S, "L"), ui.asub, ui.hsub, n3d(), S.asks.length, ui.who, S.status, S.oral, ui.tab, ui.to, ui.cs, ui.cj, ui.zone, S.cmds.map(c => [c.ack, c.done]), S.asks.map(q => !!q.reply), S.ht, S.procs.length, S.rhythm, S.monitor, S.cpr, S.show, S.vit]),
     html(S, ui){
+      if (cockOn(S, "L")) return ckLHTML(S, ui);
       const tab = ui.tab || (S.oral ? "ask" : "cmd"), to = ui.to || "C";
       let body = "";
       if (tab === "cmd") body = `<section class="panel"><div class="sseg">${ROLE_ORDER.filter(k => k !== "L").map(k => `<button data-to="${k}" class="${to === k ? "on" : ""}" style="--rc:${ROLES[k][2]}">${ROLES[k][0]}${S.seats[k] ? "" : "<small>（沒人）</small>"}</button>`).join("")}</div>
@@ -6178,6 +6301,7 @@ const PANELS = {
       return `<section class="panel">${monitorHTML(S, { small: true })}${timersHTML(["run", "cyc", "epi", "pause"])}</section>` + (S.oral ? `<p class="oralnote">🗣 口頭指令模式：醫囑直接講，對方複誦後直接在手機上執行；「下指令」頁可以不用。</p>` : "") + tabs([["cmd", S.oral ? "下指令（選用）" : "下指令"], ["ask", "評估"], ["ht", "病因與處置"], ...(fCase(S) ? [["rec", "病歷／報告"]] : [])], tab) + (tab === "rec" ? recHTML(S, "L", ui) : body);
     },
     async click(e, S, ui, re){
+      const ck = e.target.closest("[data-ck]"); if (ck) { const [k, v] = ck.dataset.ck.split(":"); ui[k] = v; if (k === "asub" && v !== "who") ui.who = ""; return re(); }
       const to = e.target.closest("[data-to]"); if (to) { ui.to = to.dataset.to; return re(); }
       const cs = e.target.closest("[data-cs]"); if (cs) { ui.cs = cs.dataset.cs === "1"; return re(); }
       const cj = e.target.closest("[data-cj]"); if (cj) { ui.cj = +cj.dataset.cj; return re(); }
