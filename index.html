@@ -2059,9 +2059,15 @@ details.scenep summary{cursor:pointer;font-weight:800}
 .w3seg button.on{background:#1F3A4D;color:#fff;border-color:#1F3A4D}
 .w3stage{position:relative;border-radius:14px;overflow:hidden;background:#EAF0F3;min-height:280px;touch-action:none}.w3stage canvas{display:block;width:100%}
 #view:has(> #pBody){grid-template-columns:minmax(0,1fr)}#view:has(> #pBody)>*{min-width:0}
-.w3stage.mini{min-height:180px;touch-action:pan-y}.panel.solow{padding:0;overflow:hidden;position:sticky;z-index:14;border:2px solid #6650C0;background:#EAF0F3}.solow .w3stage{border-radius:0}.nwbt{position:absolute;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.nwbt button{font:inherit;font-size:14px;font-weight:700;min-height:38px;min-width:38px;padding:4px 9px;border-radius:99px;border:1px solid #C9D3DA;background:rgba(255,255,255,.92);color:#1D2B36;cursor:pointer}
+.w3stage.mini{min-height:110px;touch-action:pan-y}.panel.solow{padding:0;overflow:hidden;position:sticky;z-index:14;border:2px solid #6650C0;background:#EAF0F3}.solow .w3stage{border-radius:0}.nwbt{position:absolute;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.nwbt button{font:inherit;font-size:14px;font-weight:700;min-height:38px;min-width:38px;padding:4px 9px;border-radius:99px;border:1px solid #C9D3DA;background:rgba(255,255,255,.92);color:#1D2B36;cursor:pointer}
 .nlog{list-style:none;margin:0;padding:7px 10px 8px;display:grid;gap:4px;font-size:15px;line-height:1.45;background:#14202B;color:#fff}.nlog li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.nlog li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nlog li.hint{display:block;color:#C9D6DF}.nlog b{background:var(--rc);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;line-height:1.65}
 .solow.flat .nwbt{position:static;padding:8px 10px;justify-content:flex-start}body.solo1 #tStrip,body.solo1 #chatDock,body.solo1 .chatdock{display:none!important}@media (max-width:900px){body.typing .solow #nWard,body.typing .solow .nwbt{display:none}}
+.tmrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2B3C4A;color:#fff}.tmrow>div{background:#14202B;padding:5px 8px 6px;text-align:center;min-width:0}.tmrow small{display:block;font-size:13px;letter-spacing:-.01em;line-height:1.35;color:#C9D6DF;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmrow b{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:24px;line-height:1.15}
+.tmrow>.warn{background:#FFD84D;color:#1D1A05}.tmrow>.warn small{color:#1D1A05}.hud .tmrow{border-radius:12px;overflow:hidden}
+.solow{display:flow-root}.solow .nwbt{top:64px}.solow #nWard{position:relative}body.solo1 #hud .fbar.run,body.solo1 #pBody .tms,#pBody:has(.hud .tmrow) .tms{display:none}
+.solobar.run{padding:8px 14px;flex-wrap:nowrap}.solobar.run .btn{padding:8px 14px;min-height:44px;margin:0;white-space:nowrap}
+@media (max-height:480px){.solow #nWard,.solow .nwbt,.solow .nlog li:first-child:not(:last-child){display:none}}
+.sosave{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.6;width:100%}.sosave.ok{background:#E3F5EA;color:#14532D}.sosave.no{background:#FFF3D6;color:#6B4300}
 .w3load{padding:40px;text-align:center;color:#667}.w3tip{color:#778;display:block;margin-top:6px}
 .solobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #6650C0;background:#F4F1FF}.solobar small{display:block;color:#5B5480;margin-top:2px}
 .btn.solo{background:linear-gradient(135deg,#6650C0,#8E7CC3);color:#fff;margin-top:8px}
@@ -3399,7 +3405,7 @@ const WARD = (() => {
       if (a) { auto = !auto; a.classList.toggle("on", auto); kick(); }
       if (b) { LS("sim2-3dbed", b.dataset.wbed); el.querySelectorAll("[data-wbed]").forEach(x => x.classList.toggle("on", x === b)); ward.userData.others.forEach(([n, k]) => k.visible = n !== b.dataset.wbed);
         buildSim(b.dataset.wbed); pat.root.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xE6BFA0) { o.material = o.material.clone(); o.material.userData.skin = 1; } }); kick(); } };
-    const fit = () => { const w = stage.clientWidth || 800, h = mini ? Math.round(Math.min(Math.max(190, window.innerHeight * (innerWidth > 900 ? .33 : .28)), w * .72)) : Math.round(Math.min(window.innerHeight * .72, w * .58)); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); kick(); };
+    const fit = () => { const w = stage.clientWidth || 800, h = mini ? Math.round(Math.min(Math.max(Math.min(170, window.innerHeight * .36), window.innerHeight * .24), w * .72)) : Math.round(Math.min(window.innerHeight * .72, w * .58)); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); kick(); };
     new ResizeObserver(fit).observe(stage); fit();
     new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(stage);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
@@ -5428,7 +5434,7 @@ function reasonHint(S){
 }
 
 /* ================= 共用小工具 ================= */
-const SIM_VER = "2026.12.28-a";
+const SIM_VER = "2026.12.30-a";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ACC = window.ACCOUNT || null;
@@ -5507,7 +5513,7 @@ async function act(a, extra){
   await pull(); return true;
 }
 function paintTimers(S){
-  const t = NOW();
+  const t = NOW(); tmRow(S, t);
   document.querySelectorAll(".monv").forEach(m => { const v = vitText(m.dataset.t ? Object.assign({}, S, { monitor: true }) : S); m.querySelectorAll("[data-vk]").forEach(b => { if (b.textContent !== v[b.dataset.vk]) b.textContent = v[b.dataset.vk]; }); });
   document.querySelectorAll("[data-recs]").forEach(el => { el.textContent = RECX.mr ? mmss(t - RECX.segAt) : "—"; });
   document.querySelectorAll("[data-due]").forEach(el => { const r = +el.dataset.due - t; el.textContent = r > 0 ? mmss(r) : "報告出來了"; });
@@ -5520,6 +5526,17 @@ function paintTimers(S){
     if (k === "fcyc") el.textContent = fCycle(S, t) || "—";
     if (k === "pause") { el.textContent = !S.cpr && S.pauseAt ? mmss(t - S.pauseAt) : "—"; el.classList.toggle("warn", !S.cpr && !!S.pauseAt && t - S.pauseAt > 10000); }
   });
+}
+/* 固定在上方的時間列：往下滑也一直看得到。快到點時文字會改成提醒 */
+const tmRowHTML = () => `<div class="tmrow">${[["now", "演練"], ["cyc2", "這輪壓胸"], ["epi2", "距上次 Epi"]].map(k => `<div><small data-tl="${k[0]}">${k[1]}</small><b data-tm="${k[0]}">—</b></div>`).join("")}</div>`;
+function tmRow(S, t){
+  const set = (k, lab, v, warn) => document.querySelectorAll(`.tmrow [data-tm="${k}"]`).forEach(b => { const l = b.previousElementSibling; if (b.textContent !== v) b.textContent = v; if (l && l.textContent !== lab) l.textContent = lab; b.parentElement.classList.toggle("warn", !!warn); });
+  if (!document.querySelector(".tmrow")) return;
+  const left = fCase(S) ? fRemain(S, t) : null, last = left !== null && left < 120000;
+  set("now", last ? "快結束，剩" : `演練・第 ${fCycle(S, t) || 1} 輪`, last ? mmss(left) : S.t0 ? mmss((S.t1 || t) - S.t0) : "00:00", last);
+  const cy = S.cpr && S.cprSince ? t - S.cprSince : 0, pa = !S.cpr && S.pauseAt ? t - S.pauseAt : 0;
+  if (pa) set("cyc2", "壓胸中斷", mmss(pa), pa > 10000); else set("cyc2", cy > 110000 ? "準備換手" : "這輪壓胸", cy ? mmss(cy) : "—", cy > 110000);
+  const ep = S.epiLast ? t - S.epiLast : 0; set("epi2", !S.epiLast ? "Epi 還沒給" : ep > 300000 ? "Epi 超過 5 分" : ep > 180000 ? "可以再給 Epi" : "距上次 Epi", S.epiLast ? mmss(ep) : "—", ep > 180000);
 }
 const timersHTML = (keys = ["run", "cyc", "epi", "pause"]) => `<div class="tms">${keys.map(k => `<div class="tm ${k}"><small>${{ run: "演練時間", cyc: "這輪壓胸", epi: "距上次 Epi", pause: "壓胸中斷" }[k]}</small><b data-tm="${k}">—</b>${k === "cyc" ? `<span class="cycbar"><i></i></span>` : ""}</div>`).join("")}</div>`;
 
@@ -5923,7 +5940,7 @@ function soloWatch(S){
   const box = $("soloW"); if (!box) return; const show = SOLO() && ST.seat && ST.seat.role === "L" && S.status === "run";
   document.body.classList.toggle("solo1", !!(SOLO() && ST.seat && ST.seat.role === "L" && S.status !== "end")); if (box.hidden === show) box.hidden = !show; if (!show) { if (WARD.host() && box.contains(WARD.host())) WARD.stop(); return; }
   const ab = document.querySelector(".appbar"); if (ab) box.style.top = Math.max(0, ab.getBoundingClientRect().height) + 4 + "px";
-  if (!box.firstElementChild) { box.innerHTML = `<div id="nWard"></div><div class="nwbt"><button data-ntg="v"></button><button data-ntg="w" aria-label="換角度" title="換角度">🎥</button><button data-ntg="d"></button></div><ol class="nlog" id="nLog" aria-live="polite"></ol>`;
+  if (!box.firstElementChild) { box.innerHTML = tmRowHTML() + `<div id="nWard"></div><div class="nwbt"><button data-ntg="v"></button><button data-ntg="w" aria-label="換角度" title="換角度">🎥</button><button data-ntg="d"></button></div><ol class="nlog" id="nLog" aria-live="polite"></ol>`; paintTimers(S);
     const lab = () => { const bv = box.querySelector("[data-ntg=v]"), bd = box.querySelector("[data-ntg=d]"); bv.textContent = ntts() ? "🔊" : "🔇"; bv.setAttribute("aria-label", ntts() ? "隊友聲音：開" : "隊友聲音：關"); bv.title = bv.getAttribute("aria-label"); bd.textContent = n3d() ? "✕" : "🎬 看 3D 現場"; bd.setAttribute("aria-label", n3d() ? "收起 3D" : "看 3D 現場"); box.querySelector("[data-ntg=w]").hidden = !n3d(); box.classList.toggle("flat", !n3d()); $("nWard").hidden = !n3d(); if (n3d()) { WARD.mount($("nWard"), { mini: true }); } else WARD.stop(); };
     box.onclick = e => { const b = e.target.closest("[data-ntg]"); if (!b) return; if (b.dataset.ntg === "w") { toast("鏡頭：" + WARD.next()); return; } const v = b.dataset.ntg === "v"; try { localStorage.setItem(v ? "sim2-ntts" : "sim2-n3d", (v ? ntts() : n3d()) ? "0" : "1"); } catch (x) {} if (v && !ntts()) { NSP.q = []; try { speechSynthesis.cancel(); } catch (x) {} NSP.on = 0; } lab(); if (ST.S) WARD.update(ST.S); }; lab(); }
   if (n3d()) WARD.update(S);
@@ -5934,8 +5951,11 @@ function soloWatch(S){
 }
 function soloBarHTML(S){
   if (!SOLO() || !ST.seat || ST.seat.role !== "L") return "";
-  return `<section class="panel solobar"><div><b>🧍 單人練習</b><small>你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。按按鈕、打字、用說的都可以。紀錄 NPC 會提醒換手與 Epi 間隔。</small></div>
-    ${S.status === "wait" ? `<button class="btn big shine" data-solo="start">▶ 開始演練</button>` : S.status === "run" ? `<button class="btn ghost" data-solo="end">結束演練</button>` : `<a class="btn" href="#b-${esc(ST.code)}" target="_blank" rel="noopener">📺 看大面板與講評</a>`}</section>`;
+  const M = ST.meta || {}, mine = !!((M.seats || {}).L || {}).emp, run = S.status === "run", sec = S.t0 && S.t1 ? (S.t1 - S.t0) / 1000 : 0;
+  const no = LIVE() && !mine ? `<div class="sosave no">你沒有用員編登入，這場不會算到你名下。要拿獎勵，請先登入再開一場。</div>` : "";
+  const save = !LIVE() ? "" : S.status !== "end" ? (run ? "" : no) : no || (M.saveErr ? `<div class="sosave no">這場沒有存成功：${esc(M.saveErr)}</div>` : M.saved ? `<div class="sosave ok">✅ 這場已存到你名下：寵物玩具 ×1、骰子 +2${M.lb ? sec >= 300 ? `、排行榜 +${M.lb} 分（一天最多算 3 場）` : "。做滿 5 分鐘才會算排行榜分數" : ""}</div>` : `<div class="sosave no">正在存紀錄，先不要關掉網頁…</div>`);
+  return `<section class="panel solobar ${run ? "run" : ""}"><div><b>🧍 單人練習</b><small>${run ? "做完要按「結束演練」，這場才會算" : S.status === "end" ? "講評在下面，也可以問 AI 教練" : "你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。按按鈕、打字、用說的都可以。紀錄 NPC 會提醒換手與 Epi 間隔。"}</small></div>
+    ${S.status === "wait" ? `<button class="btn big shine" data-solo="start">▶ 開始演練</button>` : run ? `<button class="btn ghost" data-solo="end">結束演練</button>` : `<a class="btn" href="#b-${esc(ST.code)}" target="_blank" rel="noopener">📺 看大面板與講評</a>`}${save}</section>`;
 }
 
 
@@ -6043,7 +6063,7 @@ function player(code){
     if (key === ui.lastKey) return; ui.lastKey = key;
     const keepScroll = scrollY, focus = document.activeElement && document.activeElement.id, vals = {};
     $("pBody").querySelectorAll("input[id],textarea[id]").forEach(el => { if (el.type !== "checkbox") vals[el.id] = el.value; });
-    $("pBody").innerHTML = (S.voice ? `<div class="voicewrap"><a class="voicebar2" href="${esc(S.voice)}" target="_blank" rel="noopener">🎧 加入語音室<small>${/line\.me/.test(S.voice) ? "LINE" : /meet\.google/.test(S.voice) ? "Google Meet" : "線上會議"}・線上擬真每個人都加入；同一間的人只留一支開麥克風，避免回音</small></a><a class="boardlink" href="#b-${esc(code)}" target="_blank" rel="noopener">📺 看大面板</a></div>` : "") + recBanner(S) + `<div class="hud" id="hud">${fBarHTML(S)}${guideBarHTML(S, role, G)}</div>` + (S.status === "run" && role !== "T" && role !== "C" && !fHold(S) ? compBar(S, role) : "") + intrHTML(S, role, ui) + resultHTML(S, ST.meta) + (S.status === "end" && role !== "T" ? (fCase(S) && S.fph !== "deb" ? (["team", "judge"].includes(S.fph) ? chatHTML(S, role) : ansHTML(S) + myFbHTML(S, role) + checklistHTML(S, role)) : learnerDebHTML(S, role, ui) + myFbHTML(S, role) + checklistHTML(S, role)) : "") + (fHold(S) && role !== "T" ? recHTML(S, role, ui) : (role !== "T" ? myCmds(S, role) : "") + (P.secs ? (() => { const X = P.secs(S, ui), cur = curSec(S, role, ui); return secNavHTML(S, role, ui, G) + `<div class="secbody" data-cur="${cur}">${X[cur] || ""}</div>`; })() : P.html(S, ui)) + (S.status === "end" ? debriefHTML(S, role === "T") : ""));
+    $("pBody").innerHTML = (S.voice ? `<div class="voicewrap"><a class="voicebar2" href="${esc(S.voice)}" target="_blank" rel="noopener">🎧 加入語音室<small>${/line\.me/.test(S.voice) ? "LINE" : /meet\.google/.test(S.voice) ? "Google Meet" : "線上會議"}・線上擬真每個人都加入；同一間的人只留一支開麥克風，避免回音</small></a><a class="boardlink" href="#b-${esc(code)}" target="_blank" rel="noopener">📺 看大面板</a></div>` : "") + recBanner(S) + `<div class="hud" id="hud">${fBarHTML(S)}${S.status === "run" && !SOLO() && (role === "L" || role === "R") ? tmRowHTML() : ""}${guideBarHTML(S, role, G)}</div>` + (S.status === "run" && role !== "T" && role !== "C" && !fHold(S) ? compBar(S, role) : "") + intrHTML(S, role, ui) + resultHTML(S, ST.meta) + (S.status === "end" && role !== "T" ? (fCase(S) && S.fph !== "deb" ? (["team", "judge"].includes(S.fph) ? chatHTML(S, role) : ansHTML(S) + myFbHTML(S, role) + checklistHTML(S, role)) : learnerDebHTML(S, role, ui) + myFbHTML(S, role) + checklistHTML(S, role)) : "") + (fHold(S) && role !== "T" ? recHTML(S, role, ui) : (role !== "T" ? myCmds(S, role) : "") + (P.secs ? (() => { const X = P.secs(S, ui), cur = curSec(S, role, ui); return secNavHTML(S, role, ui, G) + `<div class="secbody" data-cur="${cur}">${X[cur] || ""}</div>`; })() : P.html(S, ui)) + (S.status === "end" ? debriefHTML(S, role === "T") : ""));
     Object.entries(vals).forEach(([id, v]) => { const el = $(id); if (el && v !== undefined && el.dataset.keep !== "0" && (el.tagName !== "TEXTAREA" || ui.edited && ui.edited[id])) el.value = v; });
     mountMonitors($("pBody")); paintTimers(S); reArm(); ui.gEl = guideMark($("pBody"), G && !G.wait ? G : null); ui.G = G && !G.wait ? G : null;
     const hud = $("hud"), hb = document.querySelector(".appbar"); if (hud && hb) { const ts = $("tStrip"), sw = $("soloW"), tp = Math.max(0, hb.getBoundingClientRect().height) + (sw && !sw.hidden ? sw.offsetHeight + 8 : 0) + (ts && !ts.hidden ? ts.offsetHeight + 6 : 0); hud.style.top = tp + "px"; $("pBody").style.setProperty("--hudh", (tp + hud.offsetHeight + 4) + "px"); }
