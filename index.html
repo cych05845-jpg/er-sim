@@ -2092,10 +2092,12 @@ body.cock #pBody .tabs2{position:sticky;top:var(--hudh,0px);z-index:21;margin:0 
 .kpg{gap:6px}.kpg .abtn{min-height:46px;padding:5px 8px;font-size:15px}.kpg .abtn small{font-size:12px}.kpg .abtn.on{background:#6650C0;color:#fff;border-color:#6650C0}.kpshock{margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px}.kpshock .sseg{margin:0;gap:4px;flex-wrap:nowrap}.kpshock .sseg button{padding:6px 10px;min-height:44px;font-size:14px;white-space:nowrap}.kpshock .chips{margin:0;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}.kpshock .chips button{flex:none;min-height:44px;padding:4px 12px}.kpshock>.abtn{grid-column:1/-1;min-height:48px}.kprole>.guide::before{display:none}
 .kpbody .cmdlist{margin:9px 0 0}.kpsub{display:flex;gap:4px;margin-bottom:8px;border-bottom:1.5px solid var(--line)}.kpsub button{flex:1;font:inherit;font-size:14.5px;font-weight:800;min-height:40px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-2);cursor:pointer;padding:2px}.kpsub button.on{color:var(--ink);border-bottom-color:#6650C0}
 .kplast{margin-bottom:8px;border:1.5px solid #3BA776;border-radius:12px;background:var(--surface);padding:7px 10px;font-size:15px;line-height:1.5}.kplast .askrow{border:0;padding:0;margin:0;background:none}.kplast small{color:var(--ink-2)}.kphint{font-size:15px;padding:8px 2px}
+body.cock .nlog{max-height:76px;overflow-y:auto;overscroll-behavior:contain;cursor:pointer;align-content:start;scrollbar-width:thin}body.cock .nlog.open{max-height:min(44dvh,360px)}body.cock .nlog li,body.cock .nlog li:first-child:not(:last-child){display:grid;opacity:1;align-items:start}body.cock .nlog li.hint{display:block}body.cock .nlog li span{white-space:normal;overflow:visible}body.cock .nlog li.ldr span{color:#FFE9A8}@media (min-height:760px){body.cock .nlog{max-height:104px}}
+.noff{display:flex;gap:6px;align-items:center;background:#FFF4D6;color:#3A2A00;padding:6px 10px;font-size:14px;line-height:1.4}.noff[hidden]{display:none}.noff span{flex:1;min-width:0}.noff b{background:var(--rc);color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;margin-right:6px}.noff button{flex:none;min-height:40px;min-width:52px;border:0;border-radius:10px;padding:4px 12px;font:inherit;font-weight:700;background:#8A5A00;color:#fff}.noff button+button{background:#fff;color:#3A2A00;box-shadow:inset 0 0 0 1.5px #8A5A00}
 .kpbar{position:sticky;bottom:0;z-index:20;display:flex;gap:6px;margin:0 -10px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.kpbar input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);color:var(--ink)}.kpbar .btn{flex:none;margin:0;padding:8px 12px;min-height:44px;white-space:nowrap;font-size:15px}.kpbar .say{background:#1D74A0}
 body.cock.typing .kpst{display:none}
 @media (max-height:480px){body.cock:not(.typing) .solow #nWard{display:block}body.cock:not(.typing) .solow .nwbt{display:flex}}
-@media (max-height:700px){body.cock .nlog li:first-child:not(:last-child){display:none}.kpst{height:clamp(130px,25dvh,300px)}}
+@media (max-height:700px){body.cock .nlog{max-height:54px}.kpst{height:clamp(130px,25dvh,300px)}}
 /* 橫放或電腦：左邊看現場，右邊按頁籤 */
 @media (orientation:landscape) and (min-width:640px){
   body.cock #view{grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr)!important;grid-template-rows:minmax(0,1fr)}body.cock #view>.note{grid-column:1/-1}
@@ -3428,6 +3430,7 @@ const WARD = (() => {
     if (evN < 0) { evN = 1; seenE.clear(); s.ev.forEach(e => seenE.add(key(e))); return; }
     s.ev.forEach(e => { const k = key(e); if (seenE.has(k)) return; seenE.add(k); const P = people[e.w]; if (NOW() - e.t > 15000) return;
       if (P && e.sp && !e.quiet) P.say = { x: e.g === "cmd" ? e.sp : e.sp, t: performance.now(), ms: Math.min(5200, 2200 + e.sp.length * 90) };
+      if (!e.g) return;
       if (e.g.startsWith("drug_")) pop("💉 " + String(e.sp || "").replace("現在給予 ", ""), "#1B7D63", -.45, 1.5, .55);
       else if (e.g === "ett") pop("🫁 插管完成", "#1D74A0", -.95, 1.45, 0); else if (e.g === "confirm") pop("✅ 管路位置確認", "#1D74A0", -.6, 1.45, 0);
       else if (e.g === "iv") pop(`🩸 ${s.iv} 建立完成`, "#1B7D63", .2, 1.35, .5); else if (e.g === "pads") pop("⚡ 貼片已貼", "#B7790A", -.2, 1.4, -.2); else if (e.g === "o2") pop("🌬 開始給氧", "#1D74A0", -.95, 1.45, 0);
@@ -3654,7 +3657,7 @@ const ROLES = {
 const ROLE_ORDER = ["L", "C", "A", "D", "M", "R"];
 /* Leader 用說的下指令：從一句話判斷「給誰、做什麼」（規則比對，不用 AI） */
 const CMD_DRUG = [["amio150", /(amio|胺碘|安美達|cordarone|臟得樂).*(150)|150.*(amio|胺碘|cordarone)/i], ["amio300", /amio|胺碘|安美達|cordarone|臟得樂/i], ["epidrip", /(epi|腎上腺).*(滴注|drip|pump)/i], ["epi", /epi|腎上腺素|bosmin(?!.*肌肉)/i], ["atropine", /atropin|阿托品/i], ["adeno12", /adeno\w*.*12|腺苷.*12/i], ["adeno6", /adeno|腺苷/i],
-  ["nahco3", /nahco|bicarb|碳酸氫|小蘇打|jusomin/i], ["ca", /calcium|鈣/i], ["mg", /mgso|magnes|鎂/i], ["kcl", /kcl|補鉀|氯化鉀/i], ["insulin", /insulin|胰島素|\bri\b/i], ["d50", /d50|五十|葡萄糖/i], ["naloxone", /naloxone|納洛酮/i], ["pam", /\bpam\b|解磷/i],
+  ["nahco3", /nahco|bicarb|碳酸氫|小蘇打|jusomin/i], ["ca", /calcium|鈣|gluconate|\bca\b/i], ["mg", /mgso|magnes|鎂/i], ["kcl", /kcl|補鉀|氯化鉀/i], ["insulin", /insulin|胰島素|\bri\b/i], ["d50", /d50|五十|葡萄糖/i], ["naloxone", /naloxone|納洛酮/i], ["pam", /\bpam\b|解磷/i],
   ["alteplase", /alteplase|rt-?pa|血栓溶解/i], ["blood", /輸血|備血/i], ["ns", /\bns\b|生理食鹽水|輸液|大量給水/i], ["norepi", /norepi|levophed|升壓/i], ["bosmin", /bosmin.*(肌肉|im)|肌肉.*bosmin/i], ["vena", /vena/i], ["oradexon", /oradexon|類固醇/i], ["abx", /抗生素/i]];
 function parseCmd(t){
   t = String(t || ""); const has = re => re.test(t);
@@ -3672,15 +3675,84 @@ function parseCmd(t){
   if (has(/插[管館]|\bendo\b|intubat|氣管內管/i)) return { to: "A", g: "ett" }; if (has(/抽痰|抽吸|suction/i)) return { to: "A", g: "suction" }; if (has(/etco|二氧化碳|確認管/i)) return { to: "A", g: "etco2" }; if (has(/氧氣?面罩|給氧|nrm|non-?rebreath/i) && !has(/bvm|ambu|甦醒球/i)) return { to: "A", g: "o2" }; if (has(/bvm|ambu|面罩|甦醒球|通氣|擠壓/i)) return { to: "A", g: "bvm" }; if (has(/給氧|氧氣/)) return { to: "A", g: "o2" };
   return null;
 }
-/* 單人練習：一句話可以一次交代好幾件事，例如「開始壓胸，準備插管，給 Epi 1 mg」 */
-function soloCmds(x){
-  const mk = (c, t) => Object.assign({ type: "cmd", x: t.slice(0, 50) }, c); let out = [];
-  x.split(/[，,。；;、\n]|然後|接著|再來|同時|並且/).map(t => t.trim()).filter(Boolean).forEach(t => { const c = parseCmd(t); if (c && !out.some(o => o.to === c.to && o.g === c.g)) out.push(mk(c, t)); });
-  if (out.some(o => DRUG_BY[o.g])) out = out.filter(o => !(o.g === "iv" && /推|push|bolus|注射/i.test(o.x)));
-  if (out.length < 2) { const c = parseCmd(x); out = c ? [mk(c, x)] : []; }
-  return out;
+/* ================= 單人練習：聽懂 Leader 平常怎麼講話 =================
+   先分清楚「這句是什麼話」，再決定做不做：
+   下指令／先不要／等一下再做／彙整報告／說出判斷／問隊友／請大家回報／評估。
+   只有真的在下指令才會動手；彙整、提問、討論不會誤觸電擊或給藥。規則判斷，不用 AI；規則接不住的話才請 AI 當隊友回一句。 */
+const SL_N = { 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 }, slNum = s => /^\d+$/.test(s) ? +s : SL_N[s] || 0;
+const SL_Q = /[?？]|嗎|多少|多久|幾(次|支|劑|分|秒|下|點|公分|號|度|焦)|有沒有|是不是|對不對|好了沒|了沒|怎麼樣|怎樣|如何|什麼|哪[一個裡些]|誰|呢$|要不要|需不需要|能不能|可不可以|好不好|為何/;
+const SL_NEG = /先不|不要|不用|不必|不需要|先別|別再|別(?=給|打|電|插|壓|推)|暫時不|暫不|取消/;
+const SL_PAST = /已經|剛剛|剛才|剛(?=給|打|電|插|壓|換|做|貼|接)|之前|到院前|送來時|(給|打|推|電|做|插|貼|接|抽|換|壓|擊|用|測|量|胸)(過|了)|(過|了)\s*[一二兩三四五六七八九十\d]+\s*(次|支|劑|輪|下|分鐘|mg)|(好|完|成功|上|到|住|通)了|正在|還在|持續中|目前|現在(是|還|有|已)|仍然?|總共/;
+const SL_DUE = /(該|可以|準備|時間到|來)[^，]{0,5}(換手|電擊|給|打|插管|壓|推)[^，]{0,8}了/, SL_IMP = /給|推|打|來|再|請|幫|麻煩|開始|繼續|準備|換|先|去|建立|接上|貼上|充電|叫|call/i;
+const SL_PLAN = /等一下|待會|等會|如果|假如|若(?!無)|萬一|下一(輪|次|個|支|劑|循環)|下次|[一二兩三四五\d]+\s*分鐘(後|到|之後)|等.{1,14}(再|就|之後)|先(抽|備)|備著|待命|預備/;
+const SL_DX = /懷疑|可能是|應該是|覺得(是|像|有)|我(覺得|認為|判斷|想)|考慮|診斷|判斷|像是|看起來(是|像)|會不會是|rule ?out|r\/o|病因|原因|造成|引起|合併|符合/i, SL_DXN = /排除|不像|不是|不考慮|應該沒有/;
+const SL_SUM = /彙整|整理一下|總結|摘要|回顧|review|recap|複述|重述|(目前|現在)的?(狀況|情況)|更新一下|summary|情境|跟大家(說|報告|講)|報告一下/i, SL_ROLL = /(大家|各位|全隊|隊友|你們|每個人|輪流).{0,4}(回報|報告|說一下|講一下)|回報(一下)?(狀況|目前|進度)?$|^回報|(primary|secondary)( ?survey)?( ?review)?$|^a ?b ?c( ?d)?( ?e)?(評估|回報)?$|重新評估|再評估一?次/i;
+const SL_FIND = /變(大|小|弱|快|慢|差)|放大|縮小|不?對稱|正常|異常|(很|太|偏|有點|比較)[^，]{1,2}$|消失|怒張|塌陷|腫|脹|蒼白|冰冷|濕冷|發紺|聽不到|摸不到|沒有(呼吸音|起伏|脈搏)|\d/, SL_CLR = /(大家|所有人|全部|全員|請)?離開(病人|床邊)?$|^(stand )?clear$/i, SL_OK = /^(對|對的|是|是的|沒錯|好|好的|ok|嗯|可以|正確|就這樣)$/i, SL_NO = /^(不對|不是|錯了|取消|算了|不用)$/, SL_TY = /辛苦|謝謝|感謝|做得(很)?好|很好$|加油|穩住|冷靜|不要急|別急|慢慢來/;
+const SL_IDEA = /(還有|有).{0,6}(想法|意見|想到|漏|建議|補充|其他)|想一下|5 ?h|集思|大家覺得/i;
+const SL_HT = [["acid", /酸中毒|酸血/], ["hypovol", /低血容|失血|大出血|出血性|脫水/], ["hypoxia", /缺氧|低血氧/], ["kalemia", /血鉀|高鉀|低鉀|鉀(太|偏|離子)?(高|低)/], ["hypothermia", /低體溫|失溫/], ["tension", /氣胸/], ["tamponade", /填塞|心包/], ["toxin", /(?<!酸)中毒|藥物過量|毒品|overdose/i], ["pe", /肺栓塞|肺動脈栓|\bpe\b/i], ["coronary", /stemi|\bami\b|心肌梗塞|心梗|冠狀動脈|冠心|心因性|\bacs\b/i]];
+const SL_PROC = [["needle", /針刺|細針|粗針|減壓/], ["chesttube", /胸管/], ["pericardio", /心包.{0,3}(穿刺|抽|放)/], ["neuro", /神經外科|神外/], ["surgery", /外科|開胸/], ["rewarm", /復溫|回溫|保暖|加溫/], ["cool", /降溫|冰敷|冰水/], ["pci", /心導管|導管室|\bpci\b|\bcath/i], ["ct", /電腦斷層|腦部? ?ct|\bct\b/i], ["dialysis", /洗腎|透析/], ["decon", /除污|沖洗|脫.{0,2}衣/], ["ecpr", /ecpr|ecmo|葉克膜/i], ["tor", /終止急救|宣告/]];
+const SL_LEX = /電擊|去顫|defib|shock|電一下|再電|充電|貼片|監視器|心律|節律器|換手|換人|壓胸|按壓|cpr|插[管館]|\bendo\b|抽痰|抽吸|etco|bvm|ambu|甦醒球|面罩|給氧|氧氣|\biv\b|\bio\b|打針|點滴|管路|epi|腎上腺|bosmin|amio|胺碘|cordarone|atropin|阿托品|adeno|腺苷|nahco|小蘇打|鈣|mgso|鎂|kcl|胰島素|d50|葡萄糖|naloxone|alteplase|輸血|備血|生理食鹽水|升壓|levophed|norepi|vena|oradexon|類固醇|抗生素/i;
+const SL_RHY = /\b(?:v-?fib|vf|p?vt|pea|asystole|svt|rosc)\b/i;
+const SL_PWD = /等(?=.{1,12}(?:再|就|之後))|等一下|待會|等會|如果|假如|萬一|下一(?:輪|次|個|支|劑|循環)|[一二兩三四五\d]+\s*分鐘(?:後|到|之後)/;
+const SL_VB = /(.)(?=(?:開始|繼續|準備|幫我|幫他|麻煩|建立|貼上|已經|剛剛|剛才|懷疑|我覺得|先不|不要|不用|給(?![了過])|推(?![了過])|再(?=電|給|壓|推)|換手|換人|接(?!下來|手|著|近|續|受)|打(?=\s*(?:一?[條支])?\s*(?:iv|io|針|點滴|epi|bosmin))|插(?=[管館])|抽(?=血|痰|藥|吸)|電擊|去顫|充電|通知|聯絡|做(?=心電|十二|12|一張|超音)|聽(?!不到|起來|得到)|摸(?!不到|得到)|看(?!起來|到|不到|清|得)|量(?!不到)|測(?!不到)|照(?=超音|x|X)))/gi;
+const slTok = t => SL_LEX.test(t) || /暫停|停一下/.test(t) || SL_HT.some(h => h[1].test(t)) || SL_PROC.some(p => p[1].test(t)) || !!matchAsk(t) || /超音波|血壓|血氧/.test(t) || SL_RHY.test(t);
+/* 語音辨識不會有標點：數字先轉好，再從動詞前面切開 */
+function slNorm(x){
+  return String(x || "").replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/三百六十?/g, "360").replace(/一百五十?/g, "150").replace(/一百二十?/g, "120").replace(/[二兩]百/g, "200").replace(/三百/g, "300").replace(/一百/g, "100").replace(/五十/g, "50").replace(/七十/g, "70")
+    .replace(/\be\.?p\.?i\b|艾皮/gi, "Epi").replace(/腎上腺素/g, "Epi").replace(/((?:給|推|打|再來?)\s*(?:一\s*支|一\s*劑|一\s*個|1\s*mg)?\s*)(?:e\s?p|api|epa|eppy|一批|一皮)(?![a-z])/gi, "$1Epi").replace(/波斯[明敏命]|伯斯[明敏]|博斯[明敏]|boss\s?m[aie]n/gi, "Bosmin").replace(/^(嗯+|呃+|那個|欸|ok|好)[，,、\s]+/i, "").trim();
 }
-const SOLO_EG = "NPC 聽不懂這句。可以說：「給 Epi 1 mg」「準備插管」「非同步 200 焦耳電擊」";
+function slCut(x){
+  const out = [];
+  x.split(/([，,。；;、\n！!？?]|然後|接著|再來|同時|並且|另外|以及|因為|所以)/).reduce((L, t) => { if (/^[？?]$/.test(t) && L.length) L[L.length - 1] += "？"; else if (!/^([，,。；;、\n！!]|然後|接著|再來|同時|並且|另外|以及|因為|所以)$/.test(t) && t.trim()) L.push(t.trim()); return L; }, []).forEach(t => {
+    if (!SL_PWD.test(t)) t = t.replace(/^(?:準備好了?|.{1,6}(?:完|後|之後))(?:了|就|再)?(?=繼續|確認|檢查|就|電|換|壓)/, "") || t;
+    const pi = t.slice(1).search(SL_PWD) + 1, H = pi > 0 && slTok(t.slice(0, pi)) ? [t.slice(0, pi), t.slice(pi)] : [t];
+    H.forEach(h => { if (SL_PWD.test(h)) { out.push(h); return; }                                    // 「如果…就…」整句留著，不拆開
+      const p = h.replace(SL_VB, "$1\u0001").split("\u0001"); let cur = "", pre = "";
+      p.forEach(s => { if (!slTok(s)) { pre += s; return; } if (cur) { out.push(cur); } cur = pre + s; pre = ""; }); if (cur + pre) out.push(cur + pre); }); });
+  return out.map(t => t.trim()).filter(Boolean);
+}
+/* 一整句話 → 分好類 */
+function soloRead(x0){
+  const x = slNorm(x0), R = { x, cmds: [], neg: [], plan: [], rep: [], find: [], qs: [], asks: [], ht: [], htNo: [], procs: [], call: "", sum: false, roll: false, idea: false, clear: false, ty: false, ok: SL_OK.test(x), no: SL_NO.test(x), dx: "", unk: [] };
+  if (!x || R.ok || R.no) return R;
+  if ((SL_ROLL.test(x) || x.length < 18 && /(^|[^a-z])(ps|primary|secondary|abcde?)([^a-z]|$)|初級評估|次級評估/i.test(x)) && !/已經|剛|[過好完給插]了|，.+，/.test(x)) { R.roll = true; return R; }
+  const mk = (c, t) => Object.assign({ type: "cmd", x: t.slice(0, 50) }, c), sumAll = SL_SUM.test(x); R.sum = sumAll; let rep = sumAll, next = false;
+  slCut(x).forEach(t => {
+    if (/接下來|下一步|那我們就?|現在(請|幫我|開始|給|先)/.test(t)) next = true;                       // 彙整完，開始交代下一步
+    const q = SL_Q.test(t) && !(/幫我|麻煩|請/.test(t) && !/幾|多/.test(t)), neg = SL_NEG.test(t) && !/要不要|需不需要/.test(t), due = SL_DUE.test(t) && !/已經|剛/.test(t), past = SL_PAST.test(t) && !due && !(/先|請|幫|開始|繼續/.test(t) && !/已經|剛|過|完/.test(t));
+    const hts = SL_HT.filter(h => h[1].test(t)).map(h => h[0]), c = (/中央靜脈|中心靜脈|\bcvc\b|動脈導管|a-?line|尿管|鼻胃管|\bng\b/i.test(t) ? null : /換手/.test(t) && !/提醒|計時|記錄/.test(t) ? { to: "C", g: "swap" } : parseCmd(t)), imp = SL_IMP.test(t), k = matchAsk(t) || (/超音波/.test(t) ? "echo" : "");
+    if (/(不要|不能|不可以|別|不準|不准)(再)?(停|中斷)/.test(t)) { R.cmds.push(mk({ to: "C", g: "resume" }, t)); return; }
+    if (/壓.{0,3}(深|快|慢|淺|用力|大力|輕)|回彈|按壓品質/.test(t) && !q) { R.coach = t; return; }
+    if (/血壓|血氧|心跳|心率|生命徵象|vital/i.test(t) && /量|測|報|看/.test(t) && !neg) { R.qs.push(t); return; }
+    if (/rosc|有(了)?脈搏|恢復(自主)?(循環|心跳)/i.test(t) && !q && !neg && !SL_PLAN.test(t) && !/沒/.test(t) || SL_RHY.test(t) && !c && !q && !SL_PLAN.test(t) && !SL_DX.test(t) || /心律/.test(t) && SL_RHY.test(t) && !q && !/看|判讀/.test(t)) { rep = true; R.rep.push(t); return; }
+    if (SL_CLR.test(t)) { R.clear = true; return; }
+    if (SL_TY.test(t) && !c) { R.ty = true; return; }
+    if (neg) { const d = c || (/給|推|打/.test(t) ? { to: "M", g: "" } : /電/.test(t) ? { to: "D", g: "shock" } : null), i = t.search(SL_NEG); R.neg.push({ c: d, t }); return; }
+    if (SL_DXN.test(t) && hts.length) { R.htNo.push(...hts); R.dx = R.dx || t; return; }
+    if (SL_IDEA.test(t) && (q || !c)) { R.idea = true; return; }
+    if (hts.length && !(c && imp && !SL_DX.test(t))) { const pr = SL_PROC.find(p => p[1].test(t)); if (pr && imp && !SL_DX.test(t)) R.procs.push(pr[0]); else { R.ht.push(...hts.filter(h => !R.ht.includes(h))); R.dx = R.dx || t; } return; }
+    if (q) { R.qs.push(t); return; }
+    if (SL_PLAN.test(t) || c && c.to === "M" && /準備/.test(t) && !/準備好/.test(t) && !["iv", "line"].includes(c.g)) { R.plan.push({ c, t }); return; }
+    if (SL_DX.test(t)) { R.dx = R.dx || t; return; }
+    if (past || rep && !(next || imp && /給|推|請|幫|開始|準備|再(電|給|打|推|壓)|繼續|換手|接上|貼上/.test(t))) { rep = true; R.rep.push(t); return; }
+    if (/^(現在)?(是)?\s*(vf|v-?fib|vt|pvt|pea|asystole|svt|af)\s*$/i.test(t)) { rep = true; R.rep.push(t); return; }
+    if (/^停$/.test(t)) { R.cmds.push(mk({ to: "C", g: "hold" }, "暫停壓胸")); return; }
+    if (SL_FIND.test(t) && !/聽|看|摸|量|測|查|驗|抽|追|請|幫|評估|給|推/.test(t.replace(/[聽摸看量測]不[到清]/g, "")) && (k || R.dx || /血壓|血氧|心跳/.test(t))) { R.find.push(t); return; }
+    const pr = SL_PROC.find(p => p[1].test(t)); if (pr) { R.procs.push(pr[0]); return; }
+    if (/(聯絡|通知|叫|打電話|照會|會診|call).{0,10}(科|醫師|醫生|家屬|主治|值班|社工|警衛|學長|學姊)|請家屬/i.test(t)) { R.call = t; return; }
+    if (k && (!c || /聽|看|摸|量|測|抽血|驗|照|做|查|評估|追/.test(t) && !/抽痰/.test(t) && !(c.g === "call" || c.g === "hold"))) { if (!R.asks.includes(k)) R.asks.push(k); return; }
+    if (/抽血|驗血/.test(t)) { R.asks.push("lab"); return; }
+    if (c) { if (!R.cmds.some(o => o.to === c.to && o.g === c.g)) R.cmds.push(mk(c, t)); return; }
+    if (/電(他|她|下去)?$|^電$|再電/.test(t)) { R.cmds.push(mk({ to: "D", g: "shock", p: { sync: false, j: 200 } }, t)); return; }
+    R.unk.push(t);
+  });
+  if (R.cmds.some(o => DRUG_BY[o.g])) R.cmds = R.cmds.filter(o => !(o.g === "iv" && /推|push|bolus|注射/i.test(o.x)));
+  if (R.ty || R.dx || R.rep.length || R.sum) R.unk = R.unk.filter(t => /請|幫|麻煩/.test(t));
+  if (R.cmds.some(c => c.g === "hold")) R.asks = R.asks.filter(k => !/^pulse_/.test(k));          // 暫停壓胸本來就會摸脈搏
+  /* 「準備電擊，200 焦耳」是同一件事 */
+  const sh = R.cmds.find(c => c.g === "shock"); if (sh) { const ch = R.cmds.find(c => c.g === "charge"), all = R.cmds.filter(c => c.to === "D").map(c => c.x).join("，"), j = (all.match(/(\d{2,3})\s*(j|焦耳|焦)/i) || [])[1]; if (j) sh.p.j = +j; if (/(?<!非)同步|sync/i.test(all)) sh.p.sync = true; sh.x = all.slice(0, 50); sh.full = !!j || /同步/.test(all); R.cmds = R.cmds.filter(c => c !== ch); }
+  return R;
+}
 /* 自由提問可以指定問誰（系統自動時由 AI 扮演） */
 const WHO = { family: ["🧑‍🦳", "問家屬"], witness: ["🚑", "問目擊者／救護員"], consult: ["🩺", "電話會診"], nurse: ["🏥", "問床邊護理師"] };
 const roleName = k => ROLES[k] ? ROLES[k][0] : k === "H" ? "主持" : "系統";
@@ -3858,8 +3930,9 @@ function derive(meta, events){
     if (a.type === "doing") { const c = S.cmds.find(c => c.id === a.id); if (c && c.to === role && !c.done && Array.isArray(a.seq)) S.doing[role] = { id: c.id, t, seq: a.seq.slice(0, 8).map(x => [String(x[0]).slice(0, 12), Math.max(0, Math.min(60000, +x[1] || 0))]) }; return; }
     if (a.type === "ack" || a.type === "done") { const c = S.cmds.find(c => c.id === a.id); if (!c || c.to !== role) return;
       if (a.type === "ack" && !c.ack) { c.ack = t; const sy = String(a.say || "").slice(0, 80); if (sy) log(e, sy, { g: "say", sp: sy }); else log(e, `收到：${c.x}`, { g: "ack", quiet: true }); }
-      if (a.type === "done" && !c.done) { if (!c.ack) c.ack = t; c.done = t; log(e, `完成：${c.x}`, { g: "done", sp: `${c.x}，完成` }); }
+      if (a.type === "done" && !c.done) { if (!c.ack) c.ack = t; c.done = t; log(e, `完成：${c.x}`, { g: "done", sp: `${String(a.say || "").slice(0, 50) || c.x}，完成` }); }
       return; }
+    if (a.type === "cmdoff" && role === "L") { const c = S.cmds.find(c => c.id === a.id); if (!c || c.done) return; c.off = t; if (!c.ack) c.ack = t; c.done = t; delete S.doing[c.to]; log(e, `取消指令：${c.x}`, { g: "cmdoff", quiet: true }); return; }
     /* ---- 正式教案：調閱病歷、下單檢查（任何角色都可以） ---- */
     if (a.type === "doc") { const F = fCase(S), d = F && F.docs.find(x => x.k === a.k); if (!d) return; const first = !S.views[a.k];
       S.views[a.k] = S.views[a.k] || { t, w }; if (first) log(e, `📂 調閱：${d.n}`, { g: "doc", quiet: true }); return; }
@@ -3886,11 +3959,11 @@ function derive(meta, events){
     if (a.type === "intrEnd") { const it = S.intr.find(x => x.id === a.id); if (!it || it.end || !(role === it.by || role === "L" || host)) return;
       it.end = t; it.how = String(a.how || "").slice(0, 20); it.wait = 0;
       log(e, `${INTR_WHO[it.who]}處理結束${it.how === "hand" ? "（交給社工／警衛）" : it.calm ? "（已安撫）" : ""}`, { g: "intrEnd", iid: it.id, quiet: true }); return; }
-    if (a.type === "say") { const x = String(a.x || "").slice(0, 80); if (x) log(e, x, { g: "say", sp: x }); return; }
+    if (a.type === "say") { const x = String(a.x || "").slice(0, 200); if (x) log(e, x, { g: "say", sp: x }); return; }
     /* ---- Leader：評估、處置、懷疑病因 ---- */
     if (a.type === "ask" && role === "L") { const it = ASK_BY[a.k], who = !it && WHO[a.who] ? a.who : ""; const label = it ? it[1] : (who ? WHO[who][1] + "：" : "") + String(a.x || "").slice(0, 60); if (!label) return;
       const q = { id: "q" + (S.asks.length + 1), k: it ? a.k : "free", label, t, reply: null, who }; S.asks.push(q);
-      log(e, `Leader 評估：${label}`, { g: "ask", ask: q.id, sp: `請評估：${label}` });
+      log(e, `Leader 評估：${label}`, { g: "ask", ask: q.id, sp: `請評估：${label}`, quiet: !!a.q });
       if (S.mode === "auto" && !it) { q.ai = 1; return; }   // 自由輸入：交給主持端的 AI 回答
       if (S.mode === "auto") { const x = (it && suggest(S, q.k)) || "（沒有教師，請自行判斷）", img = suggestImg(S, q.k); q.reply = { t, x, voice: "", img }; log({ t, w: "T", a: {}, i: e.i }, `${label}：${x}`, { g: "reply", sp: x, ask: q.id }); }
       return; }
@@ -3898,7 +3971,7 @@ function derive(meta, events){
         const fix = { needle: "tension", chesttube: "tension", pericardio: "tamponade" }[a.k];
         if (fix && S.caseId === fix) hint(e, `${PROC_BY[a.k][1]}（對到病因）`, S.pulse ? [["BP、SpO₂ 20 秒內回升", { type: "vitals", v: V(e, { hr: 108, sbp: 112, dbp: 68, spo2: 95 }), dur: 20 }]] : [["出現脈搏（ROSC）", { type: "state", id: "rosc" }], ["仍無脈搏", null]]);
         return; }
-    if (a.type === "ht" && role === "L") { const h = HT.find(h => h[0] === a.k); if (!h) return; S.ht[a.k] = a.on ? t : 0; if (a.on) log(e, `Leader 懷疑：${h[1]}`, { g: "ht", sp: `懷疑${h[1]}` }); return; }
+    if (a.type === "ht" && role === "L") { const h = HT.find(h => h[0] === a.k); if (!h) return; S.ht[a.k] = a.on ? t : 0; if (a.on) log(e, `Leader 懷疑：${h[1]}`, { g: "ht", sp: `懷疑${h[1]}`, quiet: !!a.q }); return; }
     /* ---- 壓胸 ---- */
     /* 人少時：任何角色都可以接手壓胸、暫停檢查、摸脈搏（輪流壓胸） */
     if (role === "C" || (ROLES[role] && role !== "T" && ["cpr", "hold", "pcall"].includes(a.type))) {
@@ -4662,8 +4735,8 @@ function aiTick(S){
   if (!S || S.mode !== "auto" || !ST.seat || (ST.seat.role !== "H" && !SOLO())) return;
   S.asks.filter(q => q.ai && !q.reply && !AIQ[ST.code + q.id]).forEach(async q => { AIQ[ST.code + q.id] = 1;
     const r = await aiAsk(ST.S, q.label.replace(/^[^：]+：/, q.who ? "" : "$&"), q.who);
-    await (ST.seat.role === "H" ? act : soloHost)({ type: "reply", id: q.id, x: r.ok ? r.x : "（沒有教師，請自行判斷）", ai: r.ok ? 1 : 0 });
-    if (!r.ok) toast("AI 回答失敗：" + r.error, true); });
+    await (ST.seat.role === "H" ? act : soloHost)({ type: "reply", id: q.id, x: r.ok ? r.x : q.who === "nurse" && SOLO() ? tkSum(ST.S, { x: "", rep: [], ht: [], cmds: [], dx: "" }).say[0][1] : "（沒有教師，請自行判斷）", ai: r.ok ? 1 : 0 });
+    if (!r.ok && !(q.who === "nurse" && SOLO())) toast("AI 回答失敗：" + r.error, true); });
 }
 
 /* ================= 家屬／關係人主動出場＋電話會診 SBAR =================
@@ -5704,19 +5777,22 @@ function beep(hi){ try { AC = AC || new (window.AudioContext || window.webkitAud
 function speak(t){ try { if (!t || !("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(t.replace(/ mg/g, " 毫克").replace(/ mL/g, " 毫升").replace(/mEq/g, "毫當量").replace(/ETCO₂/g, "潮氣末二氧化碳").replace(/IV\b/g, "靜脈").replace(/IO\b/g, "骨內")); u.lang = "zh-TW"; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {} }
 /* 語音輸入（說話轉文字）：Chrome、Edge、Safari 支援；不支援時可用手機鍵盤的麥克風 */
 let SR_ON = null;
-function dictate(id, btn, onFinal){
+function dictate(id, btn, onFinal, long){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast("這個瀏覽器不支援語音輸入，可以按手機鍵盤上的麥克風", true);
   if (SR_ON) { try { SR_ON.stop(); } catch (e) {} return; }
-  const el = $(id), base = el ? el.value.trim() : "", r = new SR();
-  r.lang = "zh-TW"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  r.onresult = ev => { let x = ""; for (const res of ev.results) x += res[0].transcript;
+  if (long) { NSP.q = []; NSP.on = 0; try { speechSynthesis.cancel(); } catch (e) {} }
+  const el = $(id), base = el ? el.value.trim() : "", r = new SR(); let heard = "", tm = 0, sent = false;
+  const fin = () => { clearTimeout(tm); if (!long || sent || !heard.trim()) return; sent = true; if (onFinal) onFinal((base ? base + "，" : "") + heard); };
+  r.lang = "zh-TW"; r.interimResults = true; r.continuous = !!long && !/Android/i.test(navigator.userAgent); r.maxAlternatives = 1;
+  r.onresult = ev => { let x = ""; for (const res of ev.results) x += (x && res[0].transcript.trim() && long ? "，" : "") + res[0].transcript; heard = x;
     if (el) { el.value = (base ? base + "，" : "") + x; el.dispatchEvent(new Event("input", { bubbles: true })); }
-    if (ev.results[ev.results.length - 1].isFinal && onFinal) onFinal(x); };
+    if (long) { clearTimeout(tm); tm = setTimeout(() => { try { r.stop(); } catch (e) {} setTimeout(fin, 900); }, 1800); }
+    else if (ev.results[ev.results.length - 1].isFinal && onFinal) onFinal(x); };
   r.onerror = ev => toast(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "沒有麥克風權限，請在瀏覽器允許麥克風" : ev.error === "no-speech" ? "沒有聽到聲音，再按一次" : "語音辨識失敗，再試一次", true);
-  r.onend = () => { SR_ON = null; document.querySelectorAll(".mic.on,[data-micask].on").forEach(b => b.classList.remove("on")); };
+  r.onend = () => { SR_ON = null; document.querySelectorAll(".mic.on,[data-micask].on,[data-vcmd].on").forEach(b => b.classList.remove("on")); fin(); if (SOLO()) setTimeout(npcNext, 300); };
   SR_ON = r; if (btn) btn.classList.add("on");
-  try { r.start(); toast("請說話…說完會自動停"); } catch (e) { SR_ON = null; }
+  try { r.start(); toast(long ? "請說話…停一下就會送出" : "請說話…說完會自動停"); } catch (e) { SR_ON = null; }
 }
 /* 團隊溝通分析：AI 草稿（大面板與教師手機共用） */
 document.addEventListener("click", async e => { const b = e.target.closest("#commAI"); if (!b || !ST.S) return; b.disabled = true; b.textContent = "🤖 分析中…";
@@ -5975,15 +6051,15 @@ async function npcDo(code, c){
   const live = () => ST.code === code && ST.S && ST.S.status === "run", cur = () => ST.S.cmds.find(x => x.id === c.id);
   if (!live() || !cur() || cur().done) return;
   const plan = npcPlan(ST.S, c); if (plan.some(p => p[2])) npcAct(c.to, { type: "doing", id: c.id, seq: plan.filter(p => p[2]).map(p => [p[2], p[0]]) });
-  for (const [ms, a] of plan) { await wait(ms); if (!live()) return; npcAct(c.to, typeof a === "function" ? a() : a); }
-  if (live() && cur() && !cur().done) npcAct(c.to, { type: "done", id: c.id });
+  for (const [ms, a] of plan) { await wait(ms); if (!live() || (cur() || {}).off) return; npcAct(c.to, typeof a === "function" ? a() : a); }
+  if (live() && cur() && !cur().done) npcAct(c.to, { type: "done", id: c.id, say: npcRead(c) });
 }
 function npcTick(S){
   if (!S || !SOLO() || S.status !== "run" || !npcLease()) return;
   const K = npcGet(ST.code), code = ST.code;
   S.cmds.filter(c => K[c.to] && !c.done && !NPCQ[code + c.id]).forEach(c => { NPCQ[code + c.id] = 1; if (!npcClaim(c.id)) { setTimeout(() => { delete NPCQ[code + c.id]; }, 20000); return; }
     const q = NPCR[code + c.to] = NPCR[code + c.to] || { n: 0, p: Promise.resolve() }, busy = q.n > 0; q.n++;
-    setTimeout(() => { if (ST.code === code && ST.S && ST.S.status === "run" && !(ST.S.cmds.find(x => x.id === c.id) || {}).ack) npcAct(c.to, { type: "ack", id: c.id, say: busy ? `收到，做完手上的就來：${c.x}` : `收到，${c.x}` }); }, 350 + Math.random() * 450);
+    setTimeout(() => { if (ST.code === code && ST.S && ST.S.status === "run" && !(ST.S.cmds.find(x => x.id === c.id) || {}).ack) npcAct(c.to, { type: "ack", id: c.id, say: busy ? `收到，做完手上的就來：${npcRead(c)}` : `收到，${npcRead(c)}` }); }, 350 + Math.random() * 450);
     q.p = q.p.then(() => wait(1100)).then(() => npcDo(code, c)).catch(e => console.error(e)).then(() => { q.n--; }); });
   /* 紀錄 NPC 主動提醒 */
   const t = NOW(), once = (k, fn) => { if (NPCQ[ST.code + k]) return; NPCQ[ST.code + k] = 1; fn(); };
@@ -6002,11 +6078,141 @@ async function soloCreate(btn){
     seatSet(r.code, { role: "L", key: me.key, name: me.name }); go("p-" + r.code);
   } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = lab; }
 }
+/* ---- NPC 隊友怎麼回話：全部照「目前真的做了什麼、問到什麼」回答，不會透露還沒評估的結果，也不說診斷對不對 ---- */
+const TK = {}, tkOf = () => TK[ST.code] = TK[ST.code] || { p: Promise.resolve(), n: 0, offer: null, plan: null };
+const TK_N = { cpr: "壓胸", swap: "換手", hold: "暫停檢查", resume: "壓胸", o2: "給氧", bvm: "BVM 給氧", suction: "抽痰", ett: "插管", etco2: "接 ETCO₂", pads: "接監視器", call: "判讀心律", charge: "充電", pace: "經皮節律器", iv: "打 IV", line: "接 N/S", tepi: "報 Epi 時間", tcyc: "提醒兩分鐘", note: "記錄" };
+const tkN = c => c.g === "shock" ? `${c.p && c.p.sync ? "同步" : "非同步"} ${(c.p && c.p.j) || 200} 焦耳電擊` : DRUG_BY[c.g] ? DRUG_BY[c.g][1] : TK_N[c.g] || c.x || "";
+/* 複誦用標準說法（劑量、模式、能量講清楚），Leader 聽到不對就能馬上更正 */
+const npcRead = c => c.g === "shock" ? tkN(c) : DRUG_BY[c.g] ? "給 " + DRUG_BY[c.g][1] : ((CMDS[c.to] || []).find(k => k[0] === c.g) || ["", c.x])[1];
+const fSec = ms => { const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60); return m ? `${m} 分${s % 60 ? ` ${s % 60} 秒` : "鐘"}` : `${s} 秒`; };
+const fAgo = ms => ms < 6000 ? "剛剛" : fSec(ms) + "前";
+const last = L => L[L.length - 1];
+function tkF(S){ const t = NOW(), A = S.airway || {}, DEV = { bvm: "BVM 給氧", opa: "口咽人工氣道", npa: "鼻咽人工氣道", sga: "聲門上呼吸道" }, sh = S.shocks.filter(x => x.delivered).length, epi = S.drugs.filter(d => d.k === "epi").length, cl = last(S.calls), pu = last(S.pcalls);
+  const n = {}; S.drugs.forEach(d => { const k = DRUG_BY[d.k] ? DRUG_BY[d.k][1] : d.name; n[k] = (n[k] || 0) + 1; });
+  return { t, sh, epi, cl, pu, run: fSec(t - S.t0), epiAgo: S.epiLast ? fAgo(t - S.epiLast) : "", air: A.ett ? `${A.ett.size} 號管，固定 ${A.ett.depth} 公分，${A.confirm ? "位置確認過了" : "位置還沒確認"}` : DEV[A.dev] ? `目前用 ${DEV[A.dev]}` : S.o2 ? "目前面罩給氧" : "", iv: S.iv ? `${S.iv} 通暢` : "", rhy: cl ? CALL_NAME(cl.r).replace(/（[^）]*）/g, m => /^（[A-Za-z]+）$/.test(m) ? m : "") : "", dr: Object.entries(n).map(([k, c]) => c > 1 ? `${k}，${c} 次` : k).join("、") }; }
+const tkIng = (S, to, g) => S.cmds.some(c => c.to === to && c.g === g && !c.done);
+const tkDone = (S, c) => tkIng(S, c.to, c.g) ? `${tkN(c)}正在做，還沒好` : c.g === "ett" ? S.airway.ett && "已經插好了" : c.g === "iv" ? S.iv && `${S.iv} 已經有了` : c.g === "pads" ? S.monitor && "監視器已經接好了" : c.g === "cpr" ? S.cpr && "已經在壓了" : "";
+const tkV = k => ({ hx: "問", med: "問", lung: "聽", lab: "抽", abg: "抽", temp: "量", glu: "測", ekg: "做", echo: "做" })[k] || "看";
+const TK_K = { hx: "病史", med: "用藥過敏", glu: "血糖", lab: "抽血（鉀、血色素）", ekg: "心電圖細看", lung: "呼吸音", trach: "氣管位置", echo: "心臟超音波", jvd: "頸靜脈", limb: "小腿", bleed: "有沒有出血", ivc: "下腔靜脈", abg: "血氣", temp: "體溫", pupil: "瞳孔" };
+const tkAsk = (S, k) => last(S.asks.filter(q => q.reply && q.reply.x && (q.k === k || q.k.replace(/_[RL]$/, "") === k)));
+const tkSaid = q => `${q.label}：${q.reply.x}`.replace(/。$/, "");
+/* 討論病因時，隊友會提「這個病因要看的那一項」：看過就報結果，還沒看就問要不要現在看 */
+const DX_SEE = { kalemia: ["lab", "ekg"], tension: ["lung", "trach"], tamponade: ["echo", "jvd"], pe: ["echo", "limb"], coronary: ["ekg", "hx"], hypovol: ["bleed", "ivc"], hypoxia: ["lung", "abg"], acid: ["abg"], hypothermia: ["temp"], toxin: ["hx", "pupil"] };
+const TK_SEE = [["hx", "病史"], ["med", "用藥過敏"], ["glu", "血糖"], ["lab", "抽血"], ["temp", "體溫"], ["pupil", "瞳孔"], ["lung", "呼吸音"], ["echo", "心臟超音波"]];
+const tkMiss = S => TK_SEE.filter(([k]) => !tkAsk(S, k));
+/* 彙整：Leader 說的跟紀錄對一次，講錯的更正、漏掉的補充 */
+function tkSum(S, R){
+  const F = tkF(S), x = R.x, out = [], fix = [], sup = [], early = /到院前|救護|119|emt|送來|一開始|原本/i.test(x); let okN = 0, offer = null;
+  const num = L => { for (const re of L) { const m = x.match(re); if (m) return slNum(m[1]); } return 0; }, N = "([一二兩三四五六七八九十]|\\d{1,2})";
+  const sSaid = num([new RegExp(`(?:電擊|去顫|電)(?:過|了|總共|已經|\\s)*${N}\\s*(?:次|輪|下)`), new RegExp(`${N}\\s*次\\s*(?:電擊|去顫)`)]), eSaid = num([new RegExp(`(?:Epi|Bosmin)[a-z]*[^，,。；\\d一二兩三四五六]{0,6}${N}\\s*(?:支|劑|次|輪)`, "i"), new RegExp(`${N}\\s*(?:支|劑|次)(?:的)?\\s*(?:Epi|Bosmin)`, "i")]);
+  const say = (w, t) => out.push([w, t]);
+  if (!early) {
+    if (sSaid) sSaid === F.sh ? okN++ : fix.push(F.sh ? `電擊是 ${F.sh} 次` : "還沒有電擊過");
+    if (eSaid) eSaid === F.epi ? okN++ : fix.push(F.epi ? `Epi 是 ${F.epi} 支` : (tkIng(S, "M", "epi") ? "Epi 還在備，還沒給進去" : "Epi 還沒給過"));
+    if (!eSaid && /(Epi|Bosmin)[^，,。]{0,4}(給了|給過|打了)|(給了|給過|打了)[^，,。]{0,4}(Epi|Bosmin)/i.test(x)) F.epi ? okN++ : fix.push((tkIng(S, "M", "epi") ? "Epi 還在備，還沒給進去" : "Epi 還沒給過"));
+    if (/(插好|完成|已經|已)\s*插?管|插管(好了|完成|成功)|插了管/.test(x)) { if (S.airway.ett) okN++; else if (tkIng(S, "A", "ett")) say("A", "Leader，還在插，還沒好。"); else { say("A", "Leader，還沒插管喔，要現在插嗎？"); offer = { c: { to: "A", g: "ett" } }; } }
+    if (/(iv|io|管路|點滴)[^，,。]{0,4}(有|通|好了|建立|打上)|(有|建立)[^，,。]{0,3}(iv|io|管路)/i.test(x)) { if (S.iv) okN++; else if (tkIng(S, "M", "iv")) say("M", "Leader，管路還在打。"); else { say("M", "Leader，管路還沒打上，要現在打嗎？"); offer = { c: { to: "M", g: "iv" } }; } }
+    const rs = [["vf", /\bv-?fib\b|\bvf\b|心室顫動/i], ["pea", /\bpea\b|無脈性電/i], ["asys", /asystole|心搏停止|一直線/i], ["vt", /\bp?vt\b|心室頻脈/i]].filter(r => r[1].test(x)).map(r => r[0]);
+    if (rs.length === 1) { if (!F.cl) { if (!fix.length && !out.length) { say("D", "心律還沒正式判讀，要現在看一下嗎？"); offer = offer || { c: { to: "D", g: "call" } }; } } else sameCall(F.cl.r, rs[0]) ? okN++ : fix.push(`最後一次判讀是${F.rhy}`); }
+  }
+  if (!early && /rosc|有(了)?脈搏|恢復(自主)?(循環|心跳)/i.test(x) && !/沒有?脈搏/.test(x)) { if (F.pu && F.pu.p) okN++; else { say("C", "Leader，還沒確認到脈搏，要暫停檢查嗎？"); offer = { c: { to: "C", g: "hold" } }; } }
+  const bare = R.rep.every(t => SL_SUM.test(t) && t.length < 14) && !R.dx && !R.cmds.length;
+  if (bare) return { say: [["R", `目前 ${F.run}。${[F.rhy ? `心律判讀是${F.rhy}` : "心律還沒判讀", F.sh ? `電擊 ${F.sh} 次` : "", F.epi ? `Epi ${F.epi} 支，上一支 ${F.epiAgo}` : S.pulse ? "" : "Epi 還沒給", F.air, F.iv || "還沒有管路"].filter(Boolean).join("；")}。`]], offer: null };
+  if (F.sh && !sSaid && !/電擊|去顫/.test(x)) sup.push(`電擊過 ${F.sh} 次`);
+  if (F.epi && !S.pulse) sup.push(`${/Epi|Bosmin/i.test(x) ? "" : `Epi 給過 ${F.epi} 支，`}上一支 Epi 是 ${F.epiAgo}`);
+  if (S.airway.ett && !S.airway.confirm) sup.push("管子位置還沒確認");
+  if (!S.iv && !out.length) sup.push(tkIng(S, "M", "iv") ? "管路還在打" : "還沒有管路");
+  if (!R.ht.length && !Object.values(S.ht).some(Boolean) && F.t - S.t0 > 120000) sup.push("還沒討論可能的原因");
+  if (!R.sum && R.rep.length < 2) { if (fix.length) out.unshift(["R", `更正：${fix.join("、")}。`]); else if (!out.length && !R.cmds.length && !R.dx) out.push(["R", okN ? "收到，跟紀錄一致。" : "收到，記下來了。"]); return { say: out, offer }; }      // 只講一件事：講錯才更正，不長篇大論
+  out.unshift(["R", `收到${fix.length ? `，更正：${fix.join("、")}` : okN && !out.length ? "，跟紀錄一致" : ""}。${sup.length ? `補充：${sup.slice(0, 3).join("；")}。` : ""}`]);
+  return { say: out, offer };
+}
+/* 大家回報（primary survey）：呼吸道 → 循環 → 監視器 → 管路藥物 → 紀錄 */
+function tkRoll(S){
+  const F = tkF(S), lu = tkAsk(S, "lung"), v = curVit(S, F.t), ms = tkMiss(S).filter(m => m[0] !== "lung").slice(0, 4).map(m => m[1]), ht = HT.filter(h => S.ht[h[0]]).map(h => h[1]);
+  return [["A", `呼吸道：${tkIng(S, "A", "ett") ? "正在插管" : F.air || "還沒處理"}。${lu ? `呼吸音：${lu.reply.x.replace(/。$/, "")}。` : "呼吸音還沒聽。"}`],
+    ["C", `循環：${S.cpr ? `壓胸中${F.t - S.cprSince > 5000 ? `，這一輪 ${fSec(F.t - S.cprSince)}` : ""}` : F.pu ? `沒有在壓胸，上次摸脈搏是${F.pu.p ? "有脈搏" : "沒有脈搏"}` : "還沒摸脈搏，也還沒壓胸"}。`],
+    ["D", `監視器：${!S.monitor ? (S.cmds.some(c => c.to === "D" && !c.done) ? "正在接" : "還沒接上") : F.rhy ? `判讀是${F.rhy}` : "接好了，心律還沒判讀"}${S.monitor && S.pulse && v.sbp ? `，血壓 ${v.sbp}/${v.dbp}，血氧 ${v.spo2}` : ""}${F.sh ? `，電擊 ${F.sh} 次` : ""}。`],
+    ["M", `管路：${F.iv || (tkIng(S, "M", "iv") || S.cmds.some(c => c.to === "M" && !c.done) ? "正在打" : "還沒有")}。${F.dr ? `給過 ${F.dr}${F.epiAgo ? `，上一支 Epi ${F.epiAgo}` : ""}。` : "還沒給藥。"}`],
+    ["R", `時間 ${F.run}。${ht.length ? `目前懷疑${ht.join("、")}。` : ""}${ms.length ? `還沒評估：${ms.join("、")}。` : "該評估的都做過了。"}`]];
+}
+/* 問隊友：答得出來就照實回答；回傳 null 代表要請 AI 當床邊護理師回答 */
+function tkQ(S, t){
+  const F = tkF(S), one = (w, x, offer) => ({ say: [[w, x]], offer: offer || null }), v = curVit(S, F.t), c = parseCmd(t), k = matchAsk(t) || (/超音波/.test(t) ? "echo" : "");
+  if (/要不要|需不需要|好不好|可不可以|該不該/.test(t) && c && !/暫停/.test(t)) return tkDone(S, c) ? one(c.to, `${tkDone(S, c)}。`) : one(c.to, `看 Leader 決定，要${DRUG_BY[c.g] ? "給 " : ""}${tkN(c)}的話我馬上做。`, { c });
+  if (/(狀況|情況|情形).{0,6}(如何|怎|呢|？|\?)|現在怎(麼)?樣/.test(t)) return { say: tkSum(S, { x: "", rep: [], ht: [], cmds: [], dx: "" }).say, offer: null };
+  if (/準備好了/.test(t) && !c) return one("C", "準備好了，等 Leader 指令。");
+  if (/epi|bosmin/i.test(t)) return F.epi ? one("M", `Epi 給過 ${F.epi} 支，上一支是 ${F.epiAgo}。`) : one("M", "Epi 還沒給過。", null);
+  if (/(電擊|去顫|電)/.test(t) && /幾|過|了沒|嗎/.test(t) && !/心電|電解/.test(t)) return F.sh ? one("D", `電擊過 ${F.sh} 次，上一次是 ${fAgo(F.t - last(S.shocks.filter(x => x.delivered)).t)}。`) : one("D", "還沒電擊過。");
+  if (/壓(胸)?(了)?多久|這一?輪|換手了|幾分鐘換/.test(t)) return S.cpr ? one("C", `這一輪壓了 ${fSec(F.t - S.cprSince)}。`) : one("C", "現在沒有在壓胸。");
+  if (/多久了|幾分鐘了|急救多久|時間/.test(t)) return one("R", `從開始到現在 ${F.run}。`);
+  if (/心律|節律|什麼波|rhythm/i.test(t)) return !S.monitor ? one("D", "監視器還沒接上，要現在接嗎？", { c: { to: "D", g: "pads" } }) : F.cl ? one("D", `${fAgo(F.t - F.cl.t)}判讀是${F.rhy}。要再看一次嗎？`, { c: { to: "D", g: "call" } }) : one("D", "還沒判讀，要現在看嗎？", { c: { to: "D", g: "call" } });
+  if (/血壓|血氧|心跳|心率|生命徵象|\bbp\b|\bhr\b|spo2|vital/i.test(t)) return !S.monitor ? one("D", "監視器還沒接上，要現在接嗎？", { c: { to: "D", g: "pads" } }) : !v.sbp ? one("D", "血壓量不到。") : one("D", `血壓 ${v.sbp}/${v.dbp}，心跳 ${v.hr}，血氧 ${v.spo2}，呼吸 ${v.rr}。`);
+  if (/etco|二氧化碳/i.test(t)) return S.etco2On ? one("A", `ETCO₂ ${v.etco2 || curVit(S, F.t).etco2}。`) : one("A", "ETCO₂ 還沒接，要現在接嗎？", { c: { to: "A", g: "etco2" } });
+  if (/插管|管子|幾號|固定幾|呼吸道/.test(t)) return tkIng(S, "A", "ett") ? one("A", "還在插，快好了。") : S.airway.ett ? one("A", `${F.air}。`) : one("A", `還沒插管${F.air ? `，${F.air}` : ""}。要現在插嗎？`, { c: { to: "A", g: "ett" } });
+  if (/管路|點滴|\biv\b|\bio\b|有沒有線|line/i.test(t)) return tkIng(S, "M", "iv") ? one("M", "還在打，快好了。") : S.iv ? one("M", `${F.iv}${S.line ? "，N/S 接著" : ""}。`) : one("M", "還沒有管路，要現在打嗎？", { c: { to: "M", g: "iv" } });
+  if (/給(過|了)(什麼|哪些)|(什麼|哪些)藥|用(過|了)(什麼|哪些)/.test(t) && !/平常|平時|家裡|吃/.test(t)) return one("M", F.dr ? `給過 ${F.dr}。` : "還沒給藥。");
+  if (k) { const q = tkAsk(S, k), fresh = /^pulse_|^(glu|lung|pupil|temp)/.test(k) && q && F.t - q.t > 60000; return q && !fresh ? one("R", `剛剛${tkSaid(q)}。`) : { say: [], ask: k }; }
+  if (c) { const o = last(S.cmds.filter(z => z.to === c.to && z.g === c.g && !z.off)); if (o) return one(c.to, o.done ? `${tkN(c)}，${fAgo(F.t - o.done)}完成了。` : `${tkN(c)}還在做，快好了。`); return tkDone(S, c) ? one(c.to, `${tkDone(S, c)}。`) : one(c.to, `還沒${tkN(c)}，要現在做嗎？`, { c }); }
+  return null;
+}
+/* Leader 說了一句話（打字或用說的）：什麼都可以講 */
+async function soloTalk(x0, S, ui){
+  const x = String(x0 || "").trim().slice(0, 200), T = tkOf(); if (!x) return;
+  const R = soloRead(x), F = tkF(S), say = [], now = Date.now(); let offer = null, aiQ = "";
+  T.n++; NSP.q = NSP.q.filter(o => !o.long);                                        // Leader 一開口，隊友的長篇回報先停
+  const of = T.offer && now - T.offer.t < 45000 ? T.offer : null, go = o => { if (o.ask) R.asks.push(o.ask); else if (o.c) R.cmds.push(Object.assign({ type: "cmd", x: npcRead(Object.assign({ x: "" }, o.c)) }, o.c)); };
+  const plan = T.plan && now - T.plan.t < 240000 ? T.plan : null, GO = /^(現在|可以|好|ok|來|那|就|，|\s)*(給|打|電|推|插|做|執行|換|上|看)(藥|它|了|吧|下去|一下)*$/i;
+  if (R.ok && of) go(of); else if (R.no && of) say.push(["R", "好，先不做。"]); else if (R.ok) say.push(["C", "收到。"]); else if (R.no) say.push(["R", "收到，請 Leader 再說一次正確的。"]);
+  if (R.unk.length && R.unk.every(t => GO.test(t)) && (plan || of)) { go(plan || of); R.unk = []; T.plan = null; }
+  if (R.unk.length === 1 && /^(請|幫我)?再(給|打|來|推)?\s*(一|1)\s*(支|劑|次)(藥)?$/.test(R.unk[0])) { R.unk = []; const d = S.drugs.some(d => d.k === "epi") || !S.drugs.length ? "epi" : last(S.drugs).k, c = { to: "M", g: DRUG_BY[d] ? d : "epi" }; say.push(["M", `是 ${tkN(c)} 嗎？`]); offer = { c }; R.ask1 = 1; }
+  T.offer = null;
+  const free = !!(R.neg.length || R.plan.length || R.rep.length || R.find.length || R.sum || R.dx || R.qs.length || R.roll || R.idea || R.clear || R.ty || R.ok || R.no || R.call || R.coach || R.ask1 || R.unk.length);
+  const askFree = ui && ui.tab === "ask" && R.unk.length && !R.cmds.length && !R.rep.length && !R.dx;       // 評估頁打的字對不到項目 → 照舊請 AI 回答
+  if (free && !askFree) await act({ type: "say", x });
+  /* 1. 先處理「不要做」 */
+  R.neg.forEach(({ c, t }) => { const cur = c && last(S.cmds.filter(z => z.to === c.to && (z.g === c.g || !c.g) && !z.done)); if (cur) act({ type: "cmdoff", id: cur.id }); if (c && c.g === "shock" && S.defib.charged) npcAct("D", { type: "disarm" });
+    if (T.plan && c && T.plan.c && T.plan.c.g === c.g) T.plan = null; const ls = c && c.g === "shock" && last(S.shocks.filter(z => z.delivered)), ld = c && DRUG_BY[c.g] && last(S.drugs.filter(z => z.k === c.g)), late = !cur && (ls && F.t - ls.t < 12000 ? "剛剛已經電下去了，繼續壓胸。" : ld && F.t - ld.t < 15000 ? `${tkN(c)} 剛剛已經給進去了。` : "");
+    say.push(late ? [c.to, `Leader，${late}`] : c && c.g ? [c.to, `收到，先不${DRUG_BY[c.g] ? "給 " : ""}${c.g === "shock" ? "電擊" : tkN(c)}。`] : ["R", "收到，先不做。"]); });
+  /* 2. 真的下指令、要評估、處置決策 */
+  for (const c of R.cmds) { const o = Object.assign({}, c); delete o.full; if (T.plan && T.plan.c && T.plan.c.g === c.g) T.plan = null; await act(o); }
+  for (const k of R.asks) await act({ type: "ask", k });
+  for (const k of R.procs) { await act({ type: "proc", k }); say.push(["R", `收到，${PROC_BY[k][1]}，已記錄。`]); }
+  S = ST.S || S;
+  /* 3. 待命：先備著，等口令 */
+  R.plan.forEach(({ c, t }) => { const w = c ? c.to : /電/.test(t) ? "D" : /給|藥/.test(t) ? "M" : "R", d = c || (w === "D" ? { to: "D", g: "shock", p: { sync: false, j: 200 } } : null); if (d) T.plan = { c: d, t: now };
+    say.push([w, w === "M" && d ? `收到，${tkN(d)} 先備好，等 Leader 說「給」再給。` : w === "D" ? "收到，貼片在位，等 Leader 口令。" : d ? `收到，${tkN(d)}先準備，等 Leader 口令。` : "收到，我記著。"]); });
+  /* 4. 彙整、判斷、問題、回報 */
+  if (R.rep.length || R.sum) { const q = tkSum(S, R); say.push(...q.say); offer = q.offer; if (R.cmds.length && offer && offer.c && R.cmds.some(c => c.g === offer.c.g)) offer = null; }
+  for (const k of R.htNo) if (S.ht[k]) act({ type: "ht", k, on: false });
+  if (R.htNo.length) say.push(["R", `收到，先排除${R.htNo.map(k => HT.find(h => h[0] === k)[1]).join("、")}。`]);
+  for (const k of R.ht) if (!S.ht[k]) act({ type: "ht", k, on: true, q: 1 });
+  if (R.ht.length) { const nm = R.ht.map(k => HT.find(h => h[0] === k)[1]).join("、"), L = R.ht.flatMap(k => DX_SEE[k] || []), got = L.map(k => tkAsk(S, k)).filter(Boolean), no = L.find(k => !tkAsk(S, k) && !R.asks.includes(k));
+    say.push(["R", `收到，目前懷疑${nm}。${got.length ? `剛剛${tkSaid(last(got))}。` : ""}`]); if (no && !offer && !R.cmds.length && !R.procs.length) { say.push([/lung|trach|abg/.test(no) ? "A" : /ekg/.test(no) ? "D" : "M", `${TK_K[no] || ASK_BY[no][1]}還沒${tkV(no)}，要現在${tkV(no)}嗎？`]); offer = { ask: no }; } else if (!R.cmds.length && !R.procs.length) say.push(["M", "了解，要先處理什麼，請 Leader 下指令。"]); }
+  else if (R.dx && !R.htNo.length) { say.push(["R", "收到，Leader 的判斷記下來了。"]); if (!R.cmds.length && !R.plan.length) say.push(["M", "了解，需要先準備什麼，請直接說。"]); }
+  for (const t of R.qs) { const q = tkQ(S, t); if (!q) { aiQ = aiQ ? aiQ + "，" + t : t; continue; } if (q.ask) { if (!R.asks.includes(q.ask)) await act({ type: "ask", k: q.ask }); } else { say.push(...q.say); offer = offer || q.offer; } }
+  if (R.roll) tkRoll(S).forEach(([w], i) => say.push([w, () => tkRoll(ST.S)[i][1]]));
+  if (R.idea) { const ms = tkMiss(S), ht = HT.filter(h => S.ht[h[0]] || R.ht.includes(h[0])).map(h => h[1]); if (!R.ht.length) say.push(["R", ht.length ? `目前提過的是${ht.join("、")}。` : "5H5T 還沒有人提，大家想一下。"]);
+    if (ms.length) { say.push(["M", `${ms[0][1]}還沒${tkV(ms[0][0])}，要現在${tkV(ms[0][0])}嗎？`]); offer = offer || { ask: ms[0][0] }; } if (ms.length > 1) say.push(["A", `${ms.slice(1, 3).map(m => m[1]).join("、")}也還沒看。`]); }
+  if (R.find.length && !R.dx && !R.rep.length && !R.sum) say.push(["R", `收到，${R.find.join("，").slice(0, 60)}，記下來了。`]);
+  if (R.call) { say.push(["R", `好，我來聯絡。`]); toast("要直接跟對方說話：到「評估 → 問人」"); }
+  if (R.coach) say.push(["C", S.cpr ? `收到，${R.coach.replace(/^(請|幫我|要)/, "").slice(0, 14)}！` : "現在沒有在壓胸，要開始壓嗎？"]);
+  if (R.clear) say.push(["C", "收到，手離開了。"]); if (R.ty && !say.length) say.push(["C", "收到，繼續！"]);
+  /* 5. 規則接不住的話：評估頁、問句 → 請 AI 回答；交代的事 → 記錄；其他 → 應聲 */
+  if (askFree) await act({ type: "ask", k: "free", x: R.unk.join("，").slice(0, 60), who: "" });
+  else if (aiQ) await act({ type: "ask", k: "free", x: aiQ.slice(0, 60), who: "nurse", q: 1 });
+  else if (R.unk.length && !say.length && !R.cmds.length && !R.asks.length) say.push(["R", /請|幫|麻煩|準備|去|拿|叫|放/.test(R.unk.join()) ? `收到，${R.unk.join("，").slice(0, 40)}，已記錄。` : "收到。"]);
+  if (offer) { const i = say.reduce((a, q, n) => typeof q[1] === "string" && /嗎？$|馬上做。$/.test(q[1]) ? n : a, say.length - 1); T.offer = Object.assign({ t: now + 2000, i, w: (say[i] || ["R"])[0], x: (say[i] || ["", ""])[1] }, offer); setTimeout(() => ST.S && soloWatch(ST.S), 47500); }
+  const nl = $("nLog"); if (nl) { nl.classList.toggle("open", R.roll); nl.scrollTop = nl.scrollHeight; }
+  const me = T.n, code = ST.code; T.long = say.length > 3 ? now + 45000 : 0;
+  T.p = T.p.then(async () => { for (let i = 0; i < say.length; i++) { await wait(i ? 1000 : 650); if (ST.code !== code || !ST.S || ST.S.status !== "run" || (T.n !== me && i)) return; if (T.offer && T.offer.i === i && T.n === me) T.offer.on = 1; const q = say[i][1]; npcAct(say[i][0], { type: "say", x: String(typeof q === "function" ? q() : q).slice(0, 180) }); } }).catch(e => console.error(e));
+  return { R, say, offer };
+}
 /* NPC 說話：每個角色聲線不同；排隊唸，太舊的就跳過 */
 const ntts = () => { try { return localStorage.getItem("sim2-ntts") !== "0"; } catch (e) { return true; } }, n3d = () => { try { return localStorage.getItem("sim2-n3d") !== "0"; } catch (e) { return true; } };
 const NV = { C: [.8, 1.12], A: [1.2, 1.08], D: [.95, 1.18], M: [1.32, 1.12], R: [1.06, 1.18] }, NSP = { q: [], on: 0, at: 0 };
-function npcSpeak(w, x){ if (!ntts() || !("speechSynthesis" in window) || !x) return; NSP.q.push({ w, x, t: Date.now() }); npcNext(); }
-function npcNext(){ if (NSP.on && Date.now() - NSP.at < 9000) return; NSP.q = NSP.q.filter(o => Date.now() - o.t < 9000); const o = NSP.q.shift(); if (!o) { NSP.on = 0; return; }
+function npcSpeak(w, x){ if (!ntts() || !("speechSynthesis" in window) || !x) return; const T = TK[ST.code], lg = !!(T && T.long > Date.now()); NSP.q.push({ w, x, t: Date.now(), long: lg }); npcNext(); }
+function npcNext(){ if (SR_ON || NSP.on && Date.now() - NSP.at < 12000) return; NSP.q = NSP.q.filter(o => Date.now() - o.t < (o.long ? 45000 : 12000)); const o = NSP.q.shift(); if (!o) { NSP.on = 0; return; }
   const u = new SpeechSynthesisUtterance(o.x.replace(/（[^）]*）/g, "").replace(/ mg/g, " 毫克").replace(/ mL/g, " 毫升").replace(/ETCO₂/g, "潮氣末二氧化碳").replace(/\bIV\b/g, "靜脈").replace(/\bIO\b/g, "骨內").replace(/N\/S/g, "生理食鹽水")); u.lang = "zh-TW";
   const V = speechSynthesis.getVoices().filter(v => /zh[-_]TW/i.test(v.lang)); try { if (V.length) u.voice = V["CADMR".indexOf(o.w) % V.length]; } catch (e) {} const P = NV[o.w] || [1, 1.1]; u.pitch = P[0]; u.rate = P[1];
   NSP.on = 1; NSP.at = Date.now(); u.onend = u.onerror = () => { NSP.on = 0; npcNext(); }; try { speechSynthesis.speak(u); } catch (e) { NSP.on = 0; } }
@@ -6016,24 +6222,28 @@ function soloWatch(S){
   const box = $("soloW"); if (!box) return; const show = SOLO() && ST.seat && ST.seat.role === "L" && S.status === "run";
   document.body.classList.toggle("solo1", !!(SOLO() && ST.seat && ST.seat.role === "L" && S.status !== "end")); document.body.classList.toggle("cock", show); if (!show && ST.ckWas) { ST.ckWas = 0; scrollTo(0, 0); } if (show) ST.ckWas = 1; if (box.hidden === show) box.hidden = !show; if (!show) { if (WARD.host() && box.contains(WARD.host())) WARD.stop(); return; }
   const ab = document.querySelector(".appbar"); if (ab) box.style.top = Math.max(0, ab.getBoundingClientRect().height) + 4 + "px";
-  if (!box.firstElementChild) { box.innerHTML = `<div class="kph"><b>🧍 單人練習・Leader</b><small>按結束才會存紀錄</small><button data-ckend>結束演練</button></div>` + tmRowHTML() + `<div class="kpst"><div class="kpl"><div id="nWard"></div><div class="nsp" id="nSpot" hidden></div><div class="nwbt"><button data-ntg="v"></button><button data-ntg="w" aria-label="換角度" title="換角度">🎥</button><button data-ntg="d"></button></div></div><div class="kpm" id="nMon">${realMonHTML()}</div></div><ol class="nlog" id="nLog" aria-live="polite"></ol>`; realMon(box.querySelector(".rmcv")); paintTimers(S);
+  if (!box.firstElementChild) { box.innerHTML = `<div class="kph"><b>🧍 單人練習・Leader</b><small>按結束才會存紀錄</small><button data-ckend>結束演練</button></div>` + tmRowHTML() + `<div class="kpst"><div class="kpl"><div id="nWard"></div><div class="nsp" id="nSpot" hidden></div><div class="nwbt"><button data-ntg="v"></button><button data-ntg="w" aria-label="換角度" title="換角度">🎥</button><button data-ntg="d"></button></div></div><div class="kpm" id="nMon">${realMonHTML()}</div></div><ol class="nlog" id="nLog" aria-live="polite" title="點一下看前面的對話"></ol><div class="noff" id="nOff" hidden></div>`; realMon(box.querySelector(".rmcv")); paintTimers(S);
     const lab = () => { const bv = box.querySelector("[data-ntg=v]"), bd = box.querySelector("[data-ntg=d]"); bv.textContent = ntts() ? "🔊" : "🔇"; bv.setAttribute("aria-label", ntts() ? "隊友聲音：開" : "隊友聲音：關"); bv.title = bv.getAttribute("aria-label"); bd.textContent = n3d() ? "✕" : "🎬 看 3D 現場"; bd.setAttribute("aria-label", n3d() ? "收起 3D" : "看 3D 現場"); box.querySelector("[data-ntg=w]").hidden = !n3d(); box.classList.toggle("flat", !n3d()); $("nWard").hidden = !n3d(); if (n3d()) { WARD.mount($("nWard"), { mini: true }); } else WARD.stop(); };
-    box.onclick = async e => { const zn = e.target.closest("[data-zone]"); if (zn) { ST.setUI && ST.setUI(u => { u.zone = zn.dataset.zone; u.asub = "body"; }); return; }
+    box.onmousedown = e => { if (e.target.closest("[data-of]")) e.preventDefault(); };   // 不搶走輸入框的焦點，畫面才不會跳
+    box.onclick = async e => { const of = e.target.closest("[data-of]"); if (of) { await soloTalk(of.dataset.of === "y" ? "好" : "不用", ST.S, {}); return; } const lg = e.target.closest("#nLog"); if (lg) { lg.classList.toggle("open"); lg.scrollTop = lg.scrollHeight; return; } const zn = e.target.closest("[data-zone]"); if (zn) { ST.setUI && ST.setUI(u => { u.zone = zn.dataset.zone; u.asub = "body"; }); return; }
       const en = e.target.closest("[data-ckend]"); if (en) { if (!en.classList.contains("sure")) { en.classList.add("sure"); en.textContent = "確定結束？"; setTimeout(() => { en.classList.remove("sure"); en.textContent = "結束演練"; }, 3500); return; } en.disabled = true; en.textContent = "存紀錄中…"; await soloHost({ type: "end" }); en.disabled = false; return; }
       const b = e.target.closest("[data-ntg]"); if (!b) return; if (b.dataset.ntg === "w") { toast("鏡頭：" + WARD.next()); return; } const v = b.dataset.ntg === "v"; try { localStorage.setItem(v ? "sim2-ntts" : "sim2-n3d", (v ? ntts() : n3d()) ? "0" : "1"); } catch (x) {} if (v && !ntts()) { NSP.q = []; try { speechSynthesis.cancel(); } catch (x) {} NSP.on = 0; } lab(); if (ST.S) WARD.update(ST.S); }; lab(); }
   if (n3d()) WARD.update(S);
   { const m = $("rmMsg"), ar = !S.pulse && S.rhythm !== "none", x = !S.monitor ? "還沒接監視器：叫電擊手貼貼片" : S.rhythm === "none" ? "等待訊號…" : S.show ? RHY[S.rhythm][0] : S.cpr ? "壓胸中，看不清心律" : "請判讀心律"; if (m && m.textContent !== x) m.textContent = x; m && m.parentElement.classList.toggle("al", ar && S.monitor); m && m.parentElement.classList.toggle("off", !S.monitor); }
-  const key = e => (e.cid || e.i) + e.g, L = S.ev.filter(e => ROLES[e.w] && e.sp && !e.quiet && e.g !== "join" && e.g !== "ask");
+  const wq = e => { const q = e.ask && S.asks.find(x => x.id === e.ask); return q && WHO[q.who] ? WHO[q.who][1].replace(/^問|^電話/, "") : ""; }, nm = e => e.g === "reply" ? wq(e) || "評估結果" : CK_R[e.w] || ROLES[e.w][0], rc = e => e.g === "reply" ? "#44617A" : ROLES[e.w][2];
+  const key = e => (e.cid || e.i) + e.g, L = S.ev.filter(e => (ROLES[e.w] || e.g === "reply") && e.sp && !e.quiet && e.g !== "join");
   if (NL.code !== ST.code || !NL.seen) { NL.code = ST.code; NL.seen = new Set(L.map(key)); }
-  L.forEach(e => { const k = key(e); if (NL.seen.has(k)) return; NL.seen.add(k); if (e.w !== "L") npcSpeak(e.w, e.sp); });
-  const h = L.slice(-2).map(e => `<li style="--rc:${ROLES[e.w][2]}"><b>${esc(ROLES[e.w][0])}</b><span>${esc(String(e.sp).replace("N S", "N/S"))}</span></li>`).join("") || `<li class="hint">下一個指令，隊友就會動起來。</li>`; if ($("nLog")._h !== h) { $("nLog")._h = h; $("nLog").innerHTML = h; }
+  L.forEach(e => { const k = key(e); if (NL.seen.has(k)) return; NL.seen.add(k); if (e.w !== "L" && !(e.g === "reply" && tts())) npcSpeak(ROLES[e.w] ? e.w : "N", e.sp); });
+  const h = L.slice(-24).map(e => `<li class="${e.w === "L" ? "ldr" : ""}" style="--rc:${rc(e)}"><b>${esc(nm(e))}</b><span>${esc(String(e.sp).replace("N S", "N/S").replace(/^請評估：(問|電話)/, "$1"))}</span></li>`).join("") || `<li class="hint">直接講就好：下指令、彙整、說你的判斷、問隊友，他們都會回話。</li>`;
+  const nl = $("nLog"); if (nl._h !== h) { nl._h = h; nl.innerHTML = h; nl.scrollTop = nl.scrollHeight; }
+  { const T = TK[ST.code], o = T && T.offer && T.offer.on && Date.now() - T.offer.t < 45000 ? T.offer : null, y = o ? `<span><b style="--rc:${ROLES[o.w][2]}">${ROLES[o.w][0]}</b>${esc(o.x.replace(/^Leader，/, ""))}</span><button data-of="y">好</button><button data-of="n">先不用</button>` : "", b = $("nOff"); b.hidden = !o; if (b._h !== y) { b._h = y; b.innerHTML = y; } }
 }
 function soloBarHTML(S){
   if (!SOLO() || !ST.seat || ST.seat.role !== "L") return "";
   const M = ST.meta || {}, mine = !!((M.seats || {}).L || {}).emp, run = S.status === "run", sec = S.t0 && S.t1 ? (S.t1 - S.t0) / 1000 : 0;
   const no = LIVE() && !mine ? `<div class="sosave no">你沒有用員編登入，這場不會算到你名下。要拿獎勵，請先登入再開一場。</div>` : "";
   const save = !LIVE() ? "" : S.status !== "end" ? (run ? "" : no) : no || (M.saveErr ? `<div class="sosave no">這場沒有存成功：${esc(M.saveErr)}</div>` : M.saved ? `<div class="sosave ok">✅ 這場已存到你名下：寵物玩具 ×1、骰子 +2${M.lb ? sec >= 300 ? `、排行榜 +${M.lb} 分（一天最多算 3 場）` : "。做滿 5 分鐘才會算排行榜分數" : ""}</div>` : `<div class="sosave no">正在存紀錄，先不要關掉網頁…</div>`);
-  return `<section class="panel solobar ${run ? "run" : ""}"><div><b>🧍 單人練習</b><small>${run ? "做完要按「結束演練」，這場才會算" : S.status === "end" ? "講評在下面，也可以問 AI 教練" : "你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。按按鈕、打字、用說的都可以。紀錄 NPC 會提醒換手與 Epi 間隔。"}</small></div>
+  return `<section class="panel solobar ${run ? "run" : ""}"><div><b>🧍 單人練習</b><small>${run ? "做完要按「結束演練」，這場才會算" : S.status === "end" ? "講評在下面，也可以問 AI 教練" : "你是 Leader，其他角色是 NPC：下指令後會複誦、執行、回報完成。按按鈕、打字、用說的都可以，彙整、說診斷、問隊友也直接講。紀錄 NPC 會提醒換手與 Epi 間隔。"}</small></div>
     ${S.status === "wait" ? `<button class="btn big shine" data-solo="start">▶ 開始演練</button>` : run ? `<button class="btn ghost" data-solo="end">結束演練</button>` : `<a class="btn" href="#b-${esc(ST.code)}" target="_blank" rel="noopener">📺 看大面板與講評</a>`}${save}</section>`;
 }
 
@@ -6168,7 +6378,7 @@ function player(code){
     if (e.target.id === "ttsOn") { try { localStorage.setItem("sim2-tts", e.target.checked ? "1" : "0"); } catch (x) {} if (e.target.checked) speak("教師的回覆會用語音念出來"); }
   };
   $("pBody").addEventListener("focusin", e => { if (e.target.matches("input:not([type=checkbox]):not([type=range]),textarea")) document.body.classList.add("typing"); }); $("pBody").addEventListener("focusout", () => document.body.classList.remove("typing"));
-  $("pBody").onkeydown = e => { if (e.key === "Enter" && e.target.id === "chatX") { e.preventDefault(); const b = $("pBody").querySelector("[data-chat]"); b && b.click(); } };
+  $("pBody").onkeydown = e => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && /^(cmdX|askX|sayX)$/.test(e.target.id) && SOLO()) { e.preventDefault(); const b = $("pBody").querySelector(`[data-free="${e.target.id.slice(0, 3)}"]`); b && b.click(); if (matchMedia("(pointer:coarse)").matches) e.target.blur(); return; } if (e.key === "Enter" && e.target.id === "chatX") { e.preventDefault(); const b = $("pBody").querySelector("[data-chat]"); b && b.click(); } };
   $("pBody").onclick = async e => {
     if (await fClick(e, ST.S, ui, () => { ui.lastKey = ""; paint(ST.S); })) return;
     if (role !== "T" && await intrClick(e, ST.S, role, ui, () => { ui.lastKey = ""; paint(ST.S); })) return;
@@ -6238,6 +6448,7 @@ function ckSpots(S, ui){
   if (!on) return; const b = ([k, n]) => `<button data-zone="${k}" class="${ui.zone === k ? "sel" : ""} ${zoneDone(S, k) ? "done" : ""}">${n}</button>`, x = `<svg aria-hidden="true"></svg><div class="up">${CK_Z.up.map(b).join("")}</div><div class="dn">${CK_Z.dn.map(b).join("")}</div>`;
   if (h._h !== x) { h._h = x; h.innerHTML = x; }
 }
+const TBAR = `<button class="btn say" data-vcmd="1">🎤 用說的</button><input id="cmdX" maxlength="200" enterkeyhint="send" placeholder="直接講：指令、彙整、判斷、問隊友"><button class="btn" data-free="cmd">送出</button>`;
 function ckLHTML(S, ui){
   const tab = ["cmd", "ask", "ht", "rec"].includes(ui.tab) ? ui.tab : "cmd", to = ui.to || "C", used = k => S.asks.some(q => q.k === k) ? "used" : "";
   const sub = (k, cur, L) => `<div class="kpsub">${L.map(([v, n]) => `<button data-ck="${k}:${v}" class="${cur === v ? "on" : ""}">${n}</button>`).join("")}</div>`;
@@ -6248,8 +6459,8 @@ function ckLHTML(S, ui){
     x = `<div class="kprole">${["C", "A", "D", "M", "R"].map(k => { const n = S.cmds.filter(c => c.to === k && !c.done).length; return `<button data-to="${k}" class="${to === k ? "on" : ""}" style="--rc:${ROLES[k][2]}">${CK_R[k]}${n ? `<i>${n}</i>` : ""}</button>`; }).join("")}</div>
       <div class="grid2 kpg" style="--rc:${ROLES[to][2]}">${CMDS[to].map(([g, n]) => btn({ type: "cmd", to, g, x: n }, n)).join("")}</div>
       ${to === "D" ? (() => { const sy = !!ui.cs, j = ui.cj || 200; return `<div class="kpshock"><div class="sseg two"><button data-cs="0" class="${!sy ? "on" : ""}">非同步</button><button data-cs="1" class="${sy ? "on sync" : ""}">同步</button></div><div class="chips">${JOULES.map(q => `<button data-cj="${q}" class="${j === q ? "on" : ""}">${q} J</button>`).join("")}</div>${btn({ type: "cmd", to: "D", g: "shock", x: `${sy ? "同步" : "非同步"} ${j} J 電擊`, p: { sync: sy, j } }, `⚡ ${sy ? "同步" : "非同步"} ${j} J 電擊`, "big wide")}</div>`; })() : ""}
-      ${S.cmds.length ? `<ol class="cmdlist">${S.cmds.slice(-4).reverse().map(c => `<li class="${c.done ? "done" : c.ack ? "ack" : ""}"><span class="tag" style="--rc:${ROLES[c.to][2]}">${CK_R[c.to] || ROLES[c.to][0]}</span>${esc(c.x)}<em>${c.done ? "✓ 完成" : c.ack ? "執行中" : "等待"}</em></li>`).join("")}</ol>` : ""}`;
-    bar = `<button class="btn say" data-vcmd="1">🎤 用說的</button><input id="cmdX" maxlength="50" placeholder="例如：給 Epi 1 mg"><button class="btn" data-free="cmd">送出</button>`;
+      ${S.cmds.length ? `<ol class="cmdlist">${S.cmds.slice(-4).reverse().map(c => `<li class="${c.done ? "done" : c.ack ? "ack" : ""}"><span class="tag" style="--rc:${ROLES[c.to][2]}">${CK_R[c.to] || ROLES[c.to][0]}</span>${esc(c.x)}<em>${c.off ? "已取消" : c.done ? "✓ 完成" : c.ack ? "執行中" : "等待"}</em></li>`).join("")}</ol>` : ""}`;
+    bar = TBAR;
   }
   if (tab === "ask") {
     const as = ui.asub || "body", z = BODY_ZONES.find(q => q.id === ui.zone);
@@ -6260,12 +6471,12 @@ function ckLHTML(S, ui){
       : as === "who" ? `<div class="whos">${Object.entries(WHO).map(([k, w]) => `<button data-who="${k}" class="${ui.who === k ? "on" : ""}">${w[0]} ${w[1]}</button>`).join("")}</div><p class="hint">選一個人，在下面用說的或打字問，AI 會用對方的口吻回答。</p>`
       : S.asks.length ? `<div class="asks">${S.asks.slice().reverse().map(row).join("")}</div>` : `<p class="hint">還沒有評估。</p>`);
     const w = as === "who" ? ui.who : "";
-    bar = `<button class="btn say" data-micask="1">🎤 用說的</button><input id="askX" maxlength="60" placeholder="${w ? "問" + WHO[w][1].replace(/^問/, "") + "…" : "例如：聽右胸呼吸音"}"><button class="btn" data-free="ask">送出</button>`;
+    bar = w ? `<button class="btn say" data-micask="1">🎤 用說的</button><input id="askX" maxlength="60" enterkeyhint="send" placeholder="問${WHO[w][1].replace(/^問/, "")}…"><button class="btn" data-free="ask">送出</button>` : TBAR;
   }
   if (tab === "ht") { const hs = ui.hsub || "ht"; x = sub("hsub", hs, [["ht", `懷疑的病因 5H5T${Object.values(S.ht).filter(Boolean).length ? ` ${Object.values(S.ht).filter(Boolean).length}` : ""}`], ["proc", "處置決策"]])
       + (hs === "ht" ? `<div class="grid2 kpg">${HT.map(h => `<button class="abtn ${S.ht[h[0]] ? "on" : ""}" data-ht="${h[0]}"><span><small>${h[2]}</small> ${h[1]}</span></button>`).join("")}</div>` : `<div class="grid2 kpg">${PROC.map(p => btn({ type: "proc", k: p[0] }, p[1], S.procs.some(q => q.k === p[0]) ? "used" : "")).join("")}</div>`);
-    bar = `<input id="sayX" maxlength="60" placeholder="對全隊說（例如：大家想一下 5H5T）"><button class="mic" data-mic="sayX" aria-label="語音輸入" title="用說的">🎤</button><button class="btn" data-free="say">說</button>`; }
-  if (tab === "rec") x = recHTML(S, "L", ui);
+    bar = TBAR; }
+  if (tab === "rec") { x = recHTML(S, "L", ui); bar = TBAR; }
   return tabs([["cmd", "下指令"], ["ask", `評估${wait ? " …" : ""}`], ["ht", "找原因"], ...(fCase(S) ? [["rec", "病歷報告"]] : [])], tab) + `<div class="kpbody">${x}</div>` + (bar ? `<div class="kpbar">${bar}</div>` : "");
 }
 const PANELS = {
@@ -6284,7 +6495,7 @@ const PANELS = {
           ${btn({ type: "cmd", to: "D", g: "shock", x: `${sy ? "同步" : "非同步"} ${j} J 電擊`, p: { sync: sy, j } }, `下指令：${sy ? "同步" : "非同步"} ${j} J 電擊`, "big wide")}</div>`; })() : ""}
         <button class="btn big wide vcmd" data-vcmd="1">🎤 用說的下指令<small>例如「電擊手，非同步 200 焦耳」「給 Epi 1 毫克」「換手壓胸」</small></button>
         <div class="free"><input id="cmdX" maxlength="50" placeholder="自己打指令給「${ROLES[to][0]}」"><button class="mic" data-mic="cmdX" aria-label="語音輸入" title="用說的">🎤</button><button class="btn" data-free="cmd">送出</button></div></section>
-        <section class="panel"><h3 class="h3">已下的指令</h3>${S.cmds.length ? `<ol class="cmdlist">${S.cmds.slice(-10).reverse().map(c => `<li class="${c.done ? "done" : c.ack ? "ack" : ""}"><span class="tag" style="--rc:${ROLES[c.to][2]}">${ROLES[c.to][0]}</span>${esc(c.x)}<em>${c.done ? "✓ 完成" : c.ack ? "收到" : "等待"}</em></li>`).join("")}</ol>` : `<p class="hint">還沒下指令。</p>`}</section>`;
+        <section class="panel"><h3 class="h3">已下的指令</h3>${S.cmds.length ? `<ol class="cmdlist">${S.cmds.slice(-10).reverse().map(c => `<li class="${c.done ? "done" : c.ack ? "ack" : ""}"><span class="tag" style="--rc:${ROLES[c.to][2]}">${ROLES[c.to][0]}</span>${esc(c.x)}<em>${c.off ? "已取消" : c.done ? "✓ 完成" : c.ack ? "收到" : "等待"}</em></li>`).join("")}</ol>` : `<p class="hint">還沒下指令。</p>`}</section>`;
       if (tab === "ask") { const z = BODY_ZONES.find(x => x.id === ui.zone), used = k => S.asks.some(q => q.k === k) ? "used" : "";
         body = `<section class="panel voicebar"><button class="btn big" data-micask="1">🎤 ${ui.who ? "用說的" + WHO[ui.who][1] : "用說的評估"}</button><small>例如：「聽右胸呼吸音」「摸頸動脈」「看瞳孔」，會自動對到評估項目送出</small>
           <label class="sw"><input type="checkbox" id="ttsOn" ${tts() ? "checked" : ""}> 🔊 回答用語音念出來</label></section>
@@ -6307,9 +6518,9 @@ const PANELS = {
       const cj = e.target.closest("[data-cj]"); if (cj) { ui.cj = +cj.dataset.cj; return re(); }
       const zn = e.target.closest("[data-zone]"); if (zn) { ui.zone = zn.dataset.zone; return re(); }
       const vc = e.target.closest("[data-vcmd]"); if (vc) { if (S.status !== "run") return toast("演練還沒開始", true);
-        return dictate("cmdX", vc, async x => { if (SOLO()) { ui.lastKey = ""; const L = soloCmds(x); if (!L.length) return toast(SOLO_EG, true); for (const c of L) await act(c); if ($("cmdX")) $("cmdX").value = ""; return; }
+        return dictate("cmdX", vc, async x => { if (SOLO()) { ui.lastKey = ""; if ($("cmdX")) $("cmdX").value = ""; await soloTalk(x, ST.S, ui); return; }
           const c = parseCmd(x); if (!c) { ui.lastKey = ""; return toast("聽不出是給誰的指令，已放進輸入框：選好角色再按「送出」"); }
-          ui.to = c.to; if (await act(Object.assign({ type: "cmd", x: x.slice(0, 50) }, c))) { $("cmdX") && ($("cmdX").value = ""); toast(`已下指令給「${ROLES[c.to][0]}」：${x}`); } }); }
+          ui.to = c.to; if (await act(Object.assign({ type: "cmd", x: x.slice(0, 50) }, c))) { $("cmdX") && ($("cmdX").value = ""); toast(`已下指令給「${ROLES[c.to][0]}」：${x}`); } }, SOLO()); }
       const wh = e.target.closest("[data-who]"); if (wh) { ui.who = wh.dataset.who; re(); setTimeout(() => $("askX") && $("askX").focus(), 50); return; }
       const ht = e.target.closest("[data-ht]"); if (ht) return act({ type: "ht", k: ht.dataset.ht, on: !S.ht[ht.dataset.ht] });
       const ma = e.target.closest("[data-micask]"); if (ma) { if (S.status !== "run") return toast("演練還沒開始", true);
@@ -6318,7 +6529,7 @@ const PANELS = {
           if (await act({ type: "ask", k })) { $("askX") && ($("askX").value = ""); toast("已送出評估：" + ASK_BY[k][1]); } }); }
       const f = e.target.closest("[data-free]"); if (f) { const k = f.dataset.free, inp = $(k + "X"), x = inp.value.trim(); if (!x) return toast("先打字再送出", true);
         if (S.status !== "run") return toast("演練還沒開始", true);
-        if (k === "cmd" && SOLO()) { const L = soloCmds(x); if (!L.length) return toast(SOLO_EG, true); inp.value = ""; for (const c of L) await act(c); return; }
+        if (k !== "ask" && SOLO()) { inp.value = ""; await soloTalk(x, ST.S, ui); return; }
         const ak = k === "ask" ? matchAsk(x) : "";
         const ok = await act(k === "cmd" ? { type: "cmd", to: ui.to || "C", g: "", x } : k === "ask" ? (ak && !ui.who ? { type: "ask", k: ak } : { type: "ask", k: "free", x, who: ui.who || "" }) : { type: "say", x }); if (ok && $(k + "X")) $(k + "X").value = ""; return; }
       const [a] = A_(e); if (a) await act(a);
